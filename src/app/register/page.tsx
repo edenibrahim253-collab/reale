@@ -1,156 +1,196 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { CheckCircle2, Home } from "lucide-react"
 import { useTranslation } from "@/i18n-context"
+import { useMarketplace } from "@/context/marketplace-context"
+import { cn } from "@/lib/utils"
+
+const fieldClass =
+  "w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20"
+const labelClass = "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+
+type RegisterRole = "buyer" | "owner" | "agent" | "developer"
 
 export default function RegisterPage() {
   const { t } = useTranslation()
-  const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-    role: "buyer",
-  })
+  const { register } = useMarketplace()
+  const router = useRouter()
+
+  const [firstName, setFirstName] = useState("")
+  const [lastName, setLastName] = useState("")
+  const [email, setEmail] = useState("")
+  const [phone, setPhone] = useState("")
+  const [password, setPassword] = useState("")
+  const [confirm, setConfirm] = useState("")
+  const [role, setRole] = useState<RegisterRole>("buyer")
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError("")
+  const roles: { value: RegisterRole; titleKey: string; descKey: string }[] = [
+    { value: "buyer", titleKey: "roleBuyer", descKey: "roleBuyerDesc" },
+    { value: "owner", titleKey: "roleOwner", descKey: "roleOwnerDesc" },
+    { value: "agent", titleKey: "roleAgent", descKey: "roleAgentDesc" },
+    { value: "developer", titleKey: "roleDeveloper", descKey: "roleDeveloperDesc" },
+  ]
 
-    if (formData.password !== formData.confirmPassword) {
-      setError(t("passwordsDoNotMatch"))
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    setError("")
+    if (!firstName.trim() || !lastName.trim() || !email.trim() || !password) {
+      setError(t("requiredFields"))
       return
     }
-
-    try {
-      const response = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      })
-      const data = await response.json()
-      
-      if (data.success) {
-        window.location.href = "/login"
-      } else {
-        setError(data.error || t("error"))
-      }
-    } catch (err) {
-      setError(t("error"))
+    if (password.length < 6) {
+      setError(t("passwordTooShort"))
+      return
+    }
+    if (password !== confirm) {
+      setError(t("passwordsMismatch"))
+      return
+    }
+    setBusy(true)
+    const result = await register({
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: email.trim(),
+      phone: phone.trim() || undefined,
+      password,
+      role,
+    })
+    setBusy(false)
+    if (result.ok) {
+      router.push("/dashboard")
+    } else {
+      setError(result.error || t("registerFailed"))
     }
   }
 
+  const chips = [t("heroChipCarta"), t("heroChipAgents"), t("heroChipCurrency"), t("heroChipLanguage")]
+
   return (
-    <main className="min-h-screen bg-background flex items-center justify-center px-6">
-      <div className="w-full max-w-md border rounded-lg border-border p-8">
-        <h1 className="text-2xl font-bold text-secondary mb-6 text-center">
-          {t("createAccount")}
-        </h1>
-        
-        {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
-            {error}
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="grid overflow-hidden rounded-[2rem] border border-border bg-white shadow-card lg:grid-cols-[1fr_1.25fr]">
+        <section className="relative flex flex-col justify-between bg-secondary p-8 text-white sm:p-10">
+          <div>
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-white">
+                <Home className="h-5 w-5" strokeWidth={2.4} />
+              </span>
+              <span className="text-lg font-extrabold tracking-tight">{t("brand")}</span>
+            </Link>
+            <h2 className="mt-8 text-3xl font-extrabold leading-tight tracking-tight">{t("heroTitle")}</h2>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-300">{t("heroSubtitle")}</p>
           </div>
-        )}
-        
-        <form onSubmit={handleSubmit}>
-          <div className="grid grid-cols-2 gap-3 mb-4">
-            <div>
-              <label className="block text-sm font-medium text-secondary mb-1">
-                {t("firstName")}
+          <ul className="mt-10 space-y-2.5">
+            {chips.map((chip) => (
+              <li key={chip} className="flex items-center gap-2 text-sm font-semibold text-slate-200">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" /> {chip}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="p-6 sm:p-10">
+          <h1 className="text-2xl font-extrabold tracking-tight text-secondary sm:text-3xl">{t("registerTitle")}</h1>
+          <p className="mt-1.5 text-sm text-muted">{t("registerSubtitle")}</p>
+
+          {error && (
+            <p className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+              {error}
+            </p>
+          )}
+
+          <form onSubmit={submit} className="mt-5 grid gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block">
+                <span className={labelClass}>{t("firstNameLabel")}</span>
+                <input value={firstName} onChange={(e) => setFirstName(e.target.value)} className={fieldClass} />
               </label>
-              <input
-                type="text"
-                value={formData.firstName}
-                onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-secondary mb-1">
-                {t("lastName")}
+              <label className="block">
+                <span className={labelClass}>{t("lastNameLabel")}</span>
+                <input value={lastName} onChange={(e) => setLastName(e.target.value)} className={fieldClass} />
               </label>
-              <input
-                type="text"
-                value={formData.lastName}
-                onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                required
-              />
             </div>
-          </div>
-          
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-secondary mb-1">
-              {t("email")}
-            </label>
-            <input
-              type="email"
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-              required
-            />
-          </div>
-          
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-secondary mb-1">
-              {t("password")}
-            </label>
-            <input
-              type="password"
-              value={formData.password}
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-              required
-            />
-          </div>
-          
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-secondary mb-1">
-              {t("confirmPassword")}
-            </label>
-            <input
-              type="password"
-              value={formData.confirmPassword}
-              onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-              className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-              required
-            />
-          </div>
-          
-          <div className="mb-6">
-            <label className="block text-sm font-medium text-secondary mb-1">
-              {t("role")}
-            </label>
-            <select
-              value={formData.role}
-              onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-              className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block">
+                <span className={labelClass}>{t("emailLabel")}</span>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className={fieldClass}
+                  autoComplete="email"
+                />
+              </label>
+              <label className="block">
+                <span className={labelClass}>{t("phoneLabel")}</span>
+                <input value={phone} onChange={(e) => setPhone(e.target.value)} className={fieldClass} />
+              </label>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block">
+                <span className={labelClass}>{t("passwordLabel")}</span>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className={fieldClass}
+                  autoComplete="new-password"
+                />
+              </label>
+              <label className="block">
+                <span className={labelClass}>{t("confirmPasswordLabel")}</span>
+                <input
+                  type="password"
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                  className={fieldClass}
+                  autoComplete="new-password"
+                />
+              </label>
+            </div>
+
+            <div>
+              <span className={labelClass}>{t("accountRoleLabel")}</span>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {roles.map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    onClick={() => setRole(item.value)}
+                    className={cn(
+                      "rounded-2xl border px-4 py-3 text-left transition-all",
+                      role === item.value
+                        ? "border-primary bg-primary-soft"
+                        : "border-border bg-white hover:border-primary/40"
+                    )}
+                  >
+                    <span className="block text-sm font-bold text-secondary">{t(item.titleKey)}</span>
+                    <span className="mt-0.5 block text-xs text-muted">{t(item.descKey)}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={busy}
+              className="rounded-full bg-primary px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-primary-dark disabled:opacity-60"
             >
-              <option value="buyer">{t("buyer")}</option>
-              <option value="seller">{t("seller")}</option>
-              <option value="tenant">{t("tenant")}</option>
-              <option value="agent">{t("agent")}</option>
-            </select>
-          </div>
-          
-          <button
-            type="submit"
-            className="w-full px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary/90 transition-colors"
-          >
-            {t("signUp")}
-          </button>
-        </form>
-        
-        <div className="mt-4 text-center text-sm text-muted">
-          <a href="/login" className="text-primary hover:underline">
-            {t("alreadyHaveAccount")}
-          </a>
-        </div>
+              {busy ? t("saving") : t("registerButton")}
+            </button>
+          </form>
+
+          <p className="mt-4 text-xs text-muted">
+            {t("haveAccount")}{" "}
+            <Link href="/login" className="font-bold text-primary hover:underline">
+              {t("signIn")}
+            </Link>
+          </p>
+        </section>
       </div>
     </main>
   )
