@@ -1,17 +1,32 @@
 import { NextResponse } from "next/server"
-import { readDb } from "@/lib/server/db"
-
-export const runtime = "nodejs"
-export const dynamic = "force-dynamic"
 
 export async function GET() {
-  const db = readDb()
-  const agents = db.agents.map((a) => ({
-    ...a,
-    activeListingsCount: db.properties.filter(
-      (p) => p.status === "published" && p.agent.id === a.id
-    ).length,
-    verified: db.users.some((u) => u.id === a.id && u.isVerified),
-  }))
-  return NextResponse.json({ agents })
+  const agents = [
+    {
+      id: "1",
+      name: "Samuel T.",
+      role: "Senior Agent",
+      experience: 5,
+      specialty: "Luxury Villas & Homes",
+      image: "/globe.svg",
+    },
+    {
+      id: "2",
+      name: "Mariam K.",
+      role: "Premium Agent",
+      experience: 3,
+      specialty: "Apartments & Condos",
+      image: "/globe.svg",
+    },
+    {
+      id: "3",
+      name: "Daniel M.",
+      role: "Investment Specialist",
+      experience: 7,
+      specialty: "Commercial Properties",
+      image: "/globe.svg",
+    },
+  ]
+
+  return NextResponse.json(agents)
 }

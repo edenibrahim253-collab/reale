@@ -1,73 +1,39 @@
 "use client"
 
-import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react"
+import { createContext, useContext, useState, ReactNode } from "react"
 import en from "./locales/en.json"
 import am from "./locales/am.json"
 
-export type Language = "en" | "am"
-
-const dictionaries: Record<Language, Record<string, string>> = {
-  en: en as Record<string, string>,
-  am: am as Record<string, string>,
-}
+type Translation = typeof en
 
 interface I18nContextType {
-  language: Language
-  setLanguage: (lang: Language) => void
-  toggleLanguage: () => void
+  language: "en" | "am"
+  setLanguage: (lang: "en" | "am") => void
   t: (key: string, options?: Record<string, string | number>) => string
 }
 
 const I18nContext = createContext<I18nContextType>({
   language: "en",
   setLanguage: () => {},
-  toggleLanguage: () => {},
   t: (key: string) => key,
 })
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("en")
+  const [language, setLanguage] = useState<"en" | "am">("en")
+  const translations: Record<string, Translation> = { en, am }
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("ee_lang")
-      if (saved === "am" || saved === "en") setLanguageState(saved)
-    } catch {
-      /* storage unavailable */
+  const t = (key: string, options?: Record<string, string | number>) => {
+    let text = translations[language][key as keyof Translation] || key
+    if (options) {
+      Object.entries(options).forEach(([k, v]) => {
+        text = text.replace(`{{${k}}}`, String(v))
+      })
     }
-  }, [])
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("ee_lang", language)
-    } catch {
-      /* storage unavailable */
-    }
-    document.documentElement.lang = language
-    document.title =
-      language === "am" ? "ኢትዮኤስቴት — በአዲስ የሚሰማህን ቦታ ፈልግ" : "EthioEstate — Find a place that feels like Addis"
-  }, [language])
-
-  const setLanguage = useCallback((lang: Language) => setLanguageState(lang), [])
-  const toggleLanguage = useCallback(
-    () => setLanguageState((prev) => (prev === "en" ? "am" : "en")),
-    []
-  )
-
-  const t = useCallback(
-    (key: string, options?: Record<string, string | number>) => {
-      const raw = dictionaries[language][key] ?? dictionaries.en[key] ?? key
-      if (!options) return raw
-      return Object.entries(options).reduce(
-        (acc, [optionKey, value]) => acc.split(`{{${optionKey}}}`).join(String(value)),
-        raw
-      )
-    },
-    [language]
-  )
+    return text
+  }
 
   return (
-    <I18nContext.Provider value={{ language, setLanguage, toggleLanguage, t }}>
+    <I18nContext.Provider value={{ language, setLanguage, t }}>
       {children}
     </I18nContext.Provider>
   )

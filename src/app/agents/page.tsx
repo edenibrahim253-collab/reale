@@ -1,91 +1,57 @@
-"use client"
-
-import { useCallback, useEffect, useState } from "react"
-import Link from "next/link"
-import { AlertTriangle, ArrowRight, BadgeCheck } from "lucide-react"
-import { AgentCard, type AgentCardData } from "@/components/ui/agent-card"
 import { useTranslation } from "@/i18n-context"
-import { apiGet } from "@/lib/api"
 
 export default function AgentsPage() {
   const { t } = useTranslation()
-  const [agents, setAgents] = useState<AgentCardData[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
 
-  const load = useCallback(async () => {
-    setLoading(true)
-    setError(false)
-    try {
-      const data = await apiGet<{ agents: AgentCardData[] }>("/api/agents")
-      setAgents(data.agents)
-    } catch {
-      setError(true)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    load()
-  }, [load])
+  const agents = [
+    {
+      id: "1",
+      name: "Samuel T.",
+      role: "Senior Agent",
+      experience: 5,
+      specialty: "Luxury Villas & Homes",
+      image: "/globe.svg",
+    },
+    {
+      id: "2",
+      name: "Mariam K.",
+      role: "Premium Agent",
+      experience: 3,
+      specialty: "Apartments & Condos",
+      image: "/globe.svg",
+    },
+    {
+      id: "3",
+      name: "Daniel M.",
+      role: "Investment Specialist",
+      experience: 7,
+      specialty: "Commercial Properties",
+      image: "/globe.svg",
+    },
+  ]
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="max-w-2xl">
-        <span className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary">
-          <BadgeCheck className="h-3.5 w-3.5" /> {t("navAgents")}
-        </span>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-secondary sm:text-4xl">
-          {t("agentsPageTitle")}
+    <main className="min-h-screen bg-background">
+      <div className="max-w-7xl mx-auto px-6 md:px-8 py-20">
+        <h1 className="text-4xl font-bold text-secondary mb-8">
+          {t("meetOurAgents")}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">{t("agentsPageSubtitle")}</p>
-      </div>
-
-      {loading ? (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((item) => (
-            <div key={item} className="h-[420px] animate-pulse rounded-3xl bg-slate-100" />
-          ))}
-        </div>
-      ) : error ? (
-        <div className="mt-8 flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border bg-surface p-10 text-center">
-          <AlertTriangle className="h-6 w-6 text-amber-500" />
-          <p className="text-sm text-muted">{t("errorLoad")}</p>
-          <button
-            type="button"
-            onClick={load}
-            className="rounded-full bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark"
-          >
-            {t("tryAgain")}
-          </button>
-        </div>
-      ) : agents.length === 0 ? (
-        <p className="mt-8 rounded-3xl border border-dashed border-border bg-surface p-10 text-center text-sm text-muted">
-          {t("noResultsTitle")}
-        </p>
-      ) : (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        
+        <div className="grid grid-cols-1 sm:col-2 lg:col-3 gap-6">
           {agents.map((agent) => (
-            <AgentCard key={agent.id} agent={agent} />
+            <div key={agent.id} className="border rounded-lg border-border p-6 hover:shadow-lg hover:transition-shadow duration-300">
+              <div className="rounded-xl h-48 bg-gradient-to-br from-primary/10 to-secondary/10 mb-4"></div>
+              <h3 className="font-medium text-secondary mb-2">{agent.name}</h3>
+              <p className="text-muted text-sm">{t("role", { role: agent.role })}</p>
+              <p className="text-muted text-xs">{t("yearsExperience", { years: agent.experience })}</p>
+              <p className="text-muted text-sm mt-1">{t("specialty", { specialty: agent.specialty })}</p>
+              <button className="mt-4 w-full px-4 py-2 text-sm text-white bg-primary rounded-lg hover:bg-primary/90 transition-colors">
+                {t("contactAgent")}
+              </button>
+            </div>
           ))}
         </div>
-      )}
-
-      <section className="mt-14 rounded-[2rem] bg-secondary px-6 py-10 text-white sm:px-10 sm:py-12">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("joinAgentTitle")}</h2>
-            <p className="mt-2 text-sm text-slate-300 sm:text-base">{t("joinAgentDesc")}</p>
-          </div>
-          <Link
-            href="/register"
-            className="inline-flex items-center gap-2 self-start rounded-full bg-primary px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-primary-light"
-          >
-            {t("joinAgentCta")} <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
+      </div>
     </main>
   )
 }
