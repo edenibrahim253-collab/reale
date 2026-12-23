@@ -1,4 +1,25 @@
-import { ethiopianCalendar } from "date-fns"
+/**
+ * Ethiopian (Ge'ez) calendar conversion.
+ * The Ethiopian year begins on 1 Meskerem, which falls on 11 September
+ * in the Gregorian calendar. The first 12 months have 30 days each and
+ * the 13th month (Pagume) has 5 or 6 days.
+ */
+function toEthiopian(date: Date): { year: number; month: number; day: number } {
+  const gYear = date.getFullYear()
+  const gMonth = date.getMonth() + 1
+  const gDay = date.getDate()
+
+  const afterNewYear = gMonth > 9 || (gMonth === 9 && gDay >= 11)
+  const ethYear = afterNewYear ? gYear - 7 : gYear - 8
+  const newYearGregYear = afterNewYear ? gYear : gYear - 1
+
+  const newYear = new Date(newYearGregYear, 8, 11) // 8 = September
+  const diffDays = Math.floor((date.getTime() - newYear.getTime()) / 86_400_000)
+
+  const month = Math.floor(diffDays / 30) + 1
+  const day = (diffDays % 30) + 1
+  return { year: ethYear, month, day }
+}
 
 export function formatEthiopianDate(
   isoString: string,
@@ -7,8 +28,10 @@ export function formatEthiopianDate(
   try {
     const date = new Date(isoString)
     if (isNaN(date.getTime())) return ""
-    const ethDate = ethiopianCalendar.format(date, "yyyy/MM/dd")
-    return language === "am" ? ethDate.replace(/\//g, "፡") : ethDate
+    const { year, month, day } = toEthiopian(date)
+    const pad = (n: number) => String(n).padStart(2, "0")
+    const formatted = `${pad(day)}/${pad(month)}/${year}`
+    return language === "am" ? formatted.replace(/\//g, "፡") : formatted
   } catch {
     return ""
   }

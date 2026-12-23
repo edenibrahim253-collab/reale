@@ -1,0 +1,384 @@
+"use client"
+
+import { useState } from "react"
+import { useTranslation } from "@/i18n-context"
+import { useMarketplace } from "@/context/marketplace-context"
+import { apiSend } from "@/lib/api"
+import { formatPrice } from "@/lib/format"
+import type { Property } from "@/lib/data-store"
+
+const PURPOSES = [
+  { value: "sale" as const, labelKey: "forSale" },
+  { value: "rent" as const, labelKey: "forRent" },
+] as const
+
+const TYPES = [
+  { value: "house" as const, labelKey: "house" },
+  { value: "apartment" as const, labelKey: "apartment" },
+  { value: "condo" as const, labelKey: "condo" },
+  { value: "land" as const, labelKey: "land" },
+  { value: "commercial" as const, labelKey: "commercial" },
+  { value: "villa" as const, labelKey: "villa" },
+] as const
+
+interface ListingFormProps {
+  initial?: Property | null
+  onSaved: () => void
+  onCancel: () => void
+}
+
+export function ListingForm({ initial, onSaved, onCancel }: ListingFormProps) {
+  const { t } = useTranslation()
+  const { user, token } = useMarketplace()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+
+  const [title, setTitle] = useState(initial?.title ?? "")
+  const [description, setDescription] = useState(initial?.description ?? "")
+  const [purpose, setPurpose] = useState(initial?.purpose ?? "sale")
+  const [propertyType, setPropertyType] = useState(initial?.propertyType ?? "house")
+  const [priceEtb, setPriceEtb] = useState(initial?.priceEtb ?? 0)
+  const [priceUsd, setPriceUsd] = useState(initial?.priceUsd ?? "")
+  const [city, setCity] = useState(initial?.location.city ?? "")
+  const [subcity, setSubcity] = useState(initial?.location.subcity ?? "")
+  const [neighborhood, setNeighborhood] = useState(initial?.location.neighborhood ?? "")
+  const [address, setAddress] = useState(initial?.location.address ?? "")
+  const [bedrooms, setBedrooms] = useState(initial?.bedrooms ?? 0)
+  const [bathrooms, setBathrooms] = useState(initial?.bathrooms ?? 0)
+  const [areaSqm, setAreaSqm] = useState(initial?.areaSqm ?? 0)
+  const [yearBuilt, setYearBuilt] = useState(initial?.yearBuilt ?? "")
+  const [images, setImages] = useState(initial?.images.join(",") ?? "")
+  const [amenities, setAmenities] = useState(initial?.amenities.join(",") ?? "")
+  const [featured, setFeatured] = useState(initial?.featured ?? false)
+  const [cartaVerified, setCartaVerified] = useState(initial?.cartaVerified ?? false)
+  const [cartaId, setCartaId] = useState(initial?.cartaId ?? "")
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    setError("")
+
+    if (!title.trim() || !description.trim() || !city.trim() || !subcity.trim() || !neighborhood.trim()) {
+      setError(t("requiredFields"))
+      return
+    }
+    if (!priceEtb || priceEtb <= 0) {
+      setError(t("priceRequired"))
+      return
+    }
+
+    setBusy(true)
+    try {
+      const body = {
+        title: title.trim(),
+        description: description.trim(),
+        purpose,
+        propertyType,
+        priceEtb: Number(priceEtb),
+        priceUsd: priceUsd ? Number(priceUsd) : undefined,
+        location: {
+          city: city.trim(),
+          subcity: subcity.trim(),
+          neighborhood: neighborhood.trim(),
+          address: address.trim() || undefined,
+        },
+        bedrooms: Number(bedrooms),
+        bathrooms: Number(bathrooms),
+        areaSqm: Number(areaSqm),
+        yearBuilt: yearBuilt ? Number(yearBuilt) : undefined,
+        images: images.split(",").map((s) => s.trim()).filter(Boolean),
+        amenities: amenities.split(",").map((s) => s.trim()).filter(Boolean),
+        featured,
+        cartaVerified,
+        cartaId: cartaId.trim() || undefined,
+      }
+
+      if (initial) {
+        await apiSend(`/api/properties/${initial.id}`, "PATCH", body, token ?? undefined)
+        toastSuccess(t("listingUpdated"))
+      } else {
+        await apiSend("/api/properties", "POST", body, token ?? undefined)
+        toastSuccess(t("listingCreated"))
+      }
+      onSaved()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("saveFailed"))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const toastSuccess = (message: string) => {
+    // Minimal toast without importing sonner to keep bundle small
+    // (sonner is available globally via provider)
+    const event = new CustomEvent("toast-success", { detail: { message } })
+    window.dispatchEvent(event)
+  }
+
+  return (
+    <div className="rounded-3xl border border-border bg-white p-6 shadow-sm">
+      <div className="flex items-center justify-between gap-3 mb-5">
+        <h2 className="text-lg font-bold text-secondary">
+          {initial ? t("editListing") : t("newListing")}
+        </h2>
+        <button type="button" onClick={onCancel} className="text-xs font-bold text-muted hover:underline">
+          {t("cancel")}
+        </button>
+      </div>
+
+      {error && (
+        <p className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+          {error}
+        </p>
+      )}
+
+      <form onSubmit={submit} className="grid gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {t("titleLabel")}
+            </span>
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {t("propertyTypeLabel")}
+            </span>
+            <select value={propertyType} onChange={(e) => setPropertyType(e.target.value)} className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+              {TYPES.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {t(item.labelKey)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+            {t("descriptionLabel")}
+          </span>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={4}
+            className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          />
+        </label>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {t("purposeLabel")}
+            </span>
+            <select value={purpose} onChange={(e) => setPurpose(e.target.value)} className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+              {PURPOSES.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {t(item.labelKey)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {t("priceEtbLabel")}
+            </span>
+            <input
+              type="number"
+              value={priceEtb}
+              onChange={(e) => setPriceEtb(Number(e.target.value))}
+              className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {t("priceUsdLabel")}
+            </span>
+            <input
+              type="number"
+              value={priceUsd}
+              onChange={(e) => setPriceUsd(e.target.value)}
+              placeholder="Optional"
+              className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {t("cityLabel")}
+            </span>
+            <input
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {t("subcityLabel")}
+            </span>
+            <input
+              value={subcity}
+              onChange={(e) => setSubcity(e.target.value)}
+              className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {t("neighborhoodLabel")}
+            </span>
+            <input
+              value={neighborhood}
+              onChange={(e) => setNeighborhood(e.target.value)}
+              className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {t("addressLabel")}
+            </span>
+            <input
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="Optional"
+              className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {t("bedroomsLabel")}
+            </span>
+            <input
+              type="number"
+              value={bedrooms}
+              onChange={(e) => setBedrooms(Number(e.target.value))}
+              className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {t("bathroomsLabel")}
+            </span>
+            <input
+              type="number"
+              value={bathrooms}
+              onChange={(e) => setBathrooms(Number(e.target.value))}
+              className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {t("areaLabel")}
+            </span>
+            <input
+              type="number"
+              value={areaSqm}
+              onChange={(e) => setAreaSqm(Number(e.target.value))}
+              className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {t("yearBuiltLabel")}
+            </span>
+            <input
+              type="number"
+              value={yearBuilt}
+              onChange={(e) => setYearBuilt(e.target.value)}
+              placeholder="Optional"
+              className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {t("imagesLabel")}
+            </span>
+            <input
+              value={images}
+              onChange={(e) => setImages(e.target.value)}
+              placeholder="https://img1.jpg, https://img2.jpg"
+              className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+            <span className="mt-1 block text-[11px] text-muted">{t("imagesHint")}</span>
+          </label>
+        </div>
+
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+            {t("amenitiesLabel")}
+          </span>
+          <input
+            value={amenities}
+            onChange={(e) => setAmenities(e.target.value)}
+            placeholder="WiFi, Parking, Garden, Gym"
+            className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          />
+          <span className="mt-1 block text-[11px] text-muted">{t("amenitiesHint")}</span>
+        </label>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={featured}
+              onChange={(e) => setFeatured(e.target.checked)}
+              className="rounded border-border text-primary focus:ring-primary"
+            />
+            <span className="text-sm text-secondary">{t("featuredLabel")}</span>
+          </label>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={cartaVerified}
+              onChange={(e) => setCartaVerified(e.target.checked)}
+              className="rounded border-border text-primary focus:ring-primary"
+            />
+            <span className="text-sm text-secondary">{t("cartaVerifiedLabel")}</span>
+          </label>
+        </div>
+
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+            {t("cartaIdLabel")}
+          </span>
+          <input
+            value={cartaId}
+            onChange={(e) => setCartaId(e.target.value)}
+            placeholder="Optional"
+            className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          />
+        </label>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <button
+            type="submit"
+            disabled={busy}
+            className="rounded-full bg-primary px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-primary-dark disabled:opacity-60"
+          >
+            {busy ? t("saving") : t("save")}
+          </button>
+          <button type="button" onClick={onCancel} className="rounded-full border border-border px-6 py-3 text-sm font-bold text-secondary transition-colors hover:border-primary hover:text-primary">
+            {t("cancel")}
+          </button>
+        </div>
+      </form>
+    </div>
+  )
+}

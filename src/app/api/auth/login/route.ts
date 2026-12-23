@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server"
+import { findUserByEmail, sessions, publicUser, createSession, userFromToken } from "@/lib/data-store"
 
 export async function POST(request: Request) {
-  const body = await request.json()
-  const { email, password } = body
+  const { email, password } = await request.json()
 
   if (!email || !password) {
     return NextResponse.json(
@@ -11,14 +11,45 @@ export async function POST(request: Request) {
     )
   }
 
-  return NextResponse.json({
+  const user = findUserByEmail(email)
+  if (!user || user.password !== password) {
+    return NextResponse.json(
+      { error: "Invalid email or password" },
+      { status: 401 }
+    )
+  }
+
+  const token = createSession(user.id)
+  const response = NextResponse.json({
     success: true,
-    token: "mock-token",
-    user: {
-      id: "1",
-      email,
-      name: "Demo User",
-      role: "buyer",
-    },
+    token,
+    user: publicUser(user),
   })
+
+  // Set token in a cookie for Next.js (httpOnly)
+  response.cookies.set("next-auth-session", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30, // 30 days
+  })
+
+  return response
+}
+
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url)
+  const token = searchParams.get("token") || request.cookies.get("next-auth-session")?.value
+
+  if (!token) {
+    return NextResponse.json({ user: null }, { status: 401 })
+  }
+
+  const user = userFromToken(token)
+  if (!user) {
+    return NextResponse.json({ user: null }, { status: 401 })
+  }
+
+  return NextResponse.json({ user: publicUser(user) })
 }
