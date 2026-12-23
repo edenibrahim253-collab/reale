@@ -212,7 +212,12 @@ export const users: UserRecord[] = [
   },
 ]
 
-export const sessions = new Map<string, string>()
+const globalSessionStore = globalThis as typeof globalThis & {
+  __ethioEstateSessions?: Map<string, string>
+}
+
+export const sessions = globalSessionStore.__ethioEstateSessions ??
+  (globalSessionStore.__ethioEstateSessions = new Map<string, string>())
 
 export function publicUser(record: UserRecord): User {
   const { password: _password, ...rest } = record
@@ -232,6 +237,12 @@ export function userFromToken(token?: string | null): UserRecord | undefined {
   const userId = sessions.get(token)
   if (!userId) return undefined
   return findUserById(userId)
+}
+
+export function userFromRequest(request: Request): UserRecord | undefined {
+  const authorization = request.headers.get("authorization")
+  const token = authorization?.startsWith("Bearer ") ? authorization.slice(7) : null
+  return userFromToken(token)
 }
 
 /* -------------------------------------------------------------------------- */

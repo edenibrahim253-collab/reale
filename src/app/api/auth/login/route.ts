@@ -40,7 +40,9 @@ export async function POST(request: Request) {
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
-  const token = searchParams.get("token") || request.cookies.get("next-auth-session")?.value
+  const authorization = request.headers.get("authorization")
+  const token = searchParams.get("token") ||
+    (authorization?.startsWith("Bearer ") ? authorization.slice(7) : null)
 
   if (!token) {
     return NextResponse.json({ user: null }, { status: 401 })

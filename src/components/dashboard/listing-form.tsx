@@ -147,7 +147,10 @@ export function ListingForm({ initial, onSaved, onCancel }: ListingFormProps) {
             <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
               {t("propertyTypeLabel")}
             </span>
-            <select value={propertyType} onChange={(e) => setPropertyType(e.target.value)} className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <select value={propertyType} onChange={(e) => {
+              const selected = TYPES.find((item) => item.value === e.target.value)
+              if (selected) setPropertyType(selected.value)
+            }} className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
               {TYPES.map((item) => (
                 <option key={item.value} value={item.value}>
                   {t(item.labelKey)}
@@ -174,7 +177,10 @@ export function ListingForm({ initial, onSaved, onCancel }: ListingFormProps) {
             <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
               {t("purposeLabel")}
             </span>
-            <select value={purpose} onChange={(e) => setPurpose(e.target.value)} className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <select value={purpose} onChange={(e) => {
+              const selected = PURPOSES.find((item) => item.value === e.target.value)
+              if (selected) setPurpose(selected.value)
+            }} className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-secondary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
               {PURPOSES.map((item) => (
                 <option key={item.value} value={item.value}>
                   {t(item.labelKey)}

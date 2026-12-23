@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { properties, Property, updateProperty, deleteProperty, userFromToken } from "@/lib/data-store"
+import { properties, updateProperty, deleteProperty, userFromRequest } from "@/lib/data-store"
 
 export async function GET(
   _request: Request,
@@ -19,7 +19,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
-  const user = userFromToken(request)
+  const user = userFromRequest(request)
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
@@ -46,7 +46,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
-  const user = userFromToken(request)
+  const user = userFromRequest(request)
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }

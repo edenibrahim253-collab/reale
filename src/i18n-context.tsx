@@ -20,10 +20,10 @@ const I18nContext = createContext<I18nContextType>({
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<"en" | "am">("en")
-  const translations: Record<string, Translation> = { en, am }
+  const translations: Record<"en" | "am", Partial<Translation>> = { en, am }
 
   const t = (key: string, options?: Record<string, string | number>) => {
-    let text = translations[language][key as keyof Translation] || key
+    let text = translations[language][key as keyof Translation] || en[key as keyof Translation] || key
     if (options) {
       Object.entries(options).forEach(([k, v]) => {
         text = text.replace(`{{${k}}}`, String(v))

@@ -791,9 +791,9 @@ export function DashboardClient() {
                   <div className="mt-3 flex flex-wrap gap-2">
                     {[
                       { href: "/search", label: t("navSearch") },
-                      { href: "/off-plan", label: t("navOffPlan") },
-                      { href: "/valuation", label: t("navValuation") },
-                      { href: "/favorites", label: t("navSaved") },
+                      { href: "/agents", label: t("navAgents") },
+                      { href: "/messages", label: t("navMessages") },
+                      { href: "/saved", label: t("navSaved") },
                     ].map((link) => (
                       <Link
                         key={link.href}

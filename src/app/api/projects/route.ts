@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server"
-import { projects, DeveloperProject, userFromToken } from "@/lib/data-store"
+import { projects, DeveloperProject, userFromRequest } from "@/lib/data-store"
 
 export async function GET() {
   return NextResponse.json({ projects })
 }
 
 export async function POST(request: Request) {
-  const user = userFromToken(request)
+  const user = userFromRequest(request)
   if (!user || (user.role !== "developer" && user.role !== "admin")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }

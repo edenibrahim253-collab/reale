@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server"
-import { appointments, Appointment, properties, userFromToken, createAudit } from "@/lib/data-store"
+import { appointments, Appointment, properties, userFromRequest, createAudit } from "@/lib/data-store"
 
 export async function GET(request: Request) {
-  const user = userFromToken(request)
+  const user = userFromRequest(request)
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
@@ -21,7 +21,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const user = userFromToken(request)
+  const user = userFromRequest(request)
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }

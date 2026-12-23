@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server"
-import { notifications, userFromToken } from "@/lib/data-store"
+import { notifications, userFromRequest } from "@/lib/data-store"
 
 export async function GET(request: Request) {
-  const user = userFromToken(request)
+  const user = userFromRequest(request)
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
@@ -13,7 +13,7 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const user = userFromToken(request)
+  const user = userFromRequest(request)
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }

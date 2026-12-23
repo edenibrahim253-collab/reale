@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server"
-import { inquiries, Inquiry, createAudit, userFromToken } from "@/lib/data-store"
+import { inquiries, Inquiry, createAudit, userFromRequest } from "@/lib/data-store"
 
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
-  const user = userFromToken(request)
+  const user = userFromRequest(request)
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }

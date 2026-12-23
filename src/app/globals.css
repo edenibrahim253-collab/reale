@@ -2,25 +2,102 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom properties for theming */
 :root {
-  --background: #fff;
-  --foreground: #0f172a;
-  --primary: #0f766e;
-  --secondary: #0f172a;
-  --accent: #f59e0b;
-  --muted: #64748b;
+  color-scheme: light;
+  --background: #f7f7f3;
+  --foreground: #172b25;
+  --primary: #1f5c47;
+  --secondary: #172b25;
+  --accent: #e4b06f;
+  --muted: #697871;
 }
 
-/* Amharic font support */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #d7e6dc;
+  color: #172b25;
+}
+
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline-color: var(--primary);
+}
+
 .amharic {
   font-family: "Noto Sans Ethiopic", sans-serif;
 }
 
-/* Reduced motion */
+.property-map-marker {
+  max-width: 180px;
+  padding: 8px 12px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #1f5c47;
+  color: #fff;
+  box-shadow: 0 4px 16px rgb(23 43 37 / 24%);
+  font: 600 12px/1.2 Inter, "Segoe UI", Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.property-map-marker:hover,
+.property-map-marker:focus-visible {
+  z-index: 1;
+  background: #172b25;
+  transform: translateY(-2px);
+}
+
+.property-map-marker[aria-pressed="true"] {
+  border-color: #e4b06f;
+  background: #172b25;
+  box-shadow: 0 0 0 3px rgb(228 176 111 / 35%), 0 4px 16px rgb(23 43 37 / 24%);
+}
+
+.maplibregl-ctrl-group {
+  overflow: hidden;
+  border: 1px solid #e1e6de !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 16px rgb(23 43 37 / 12%) !important;
+}
+
+.maplibregl-ctrl-attrib {
+  border-radius: 8px 0 0 !important;
+  background: rgb(255 255 255 / 90%) !important;
+  font-size: 10px !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .property-map-marker {
+    transition: none;
   }
 }

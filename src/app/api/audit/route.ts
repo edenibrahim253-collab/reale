@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server"
-import { auditLogs, userFromToken } from "@/lib/data-store"
+import { auditLogs, userFromRequest } from "@/lib/data-store"
 
 export async function GET(request: Request) {
-  const user = userFromToken(request)
+  const user = userFromRequest(request)
   if (!user || user.role !== "admin") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }

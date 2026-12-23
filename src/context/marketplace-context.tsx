@@ -111,6 +111,8 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       })
       const result = await res.json()
       if (result.success) {
+        setToken(result.token)
+        setUser(result.user)
         return { ok: true }
       }
       return { ok: false, error: result.error || "Registration failed" }
