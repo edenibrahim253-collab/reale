@@ -20,6 +20,7 @@ const ethiopic = Noto_Sans_Ethiopic({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: "EthioEstate | Ethiopia's Real Estate Marketplace",
   description:
     "Buy, rent, and invest in verified properties across Ethiopia. Explore 12,000+ listings, off-plan projects, trusted agents, 3D tours and secure payments on EthioEstate.",
@@ -45,7 +46,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable} ${ethiopic.variable}`}>
+    <html
+      className={`${inter.variable} ${jakarta.variable} ${ethiopic.variable}`}
+      lang="en"
+      suppressHydrationWarning
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{

@@ -19,7 +19,8 @@ export function MobileNavigation() {
     pathname.startsWith("/agent") ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/agency") ||
-    pathname.startsWith("/mobile")
+    pathname.startsWith("/mobile") ||
+    pathname.startsWith("/properties")
 
   if (hidden) return null
 
