@@ -1,26 +1,55 @@
 import "./globals.css"
+import { Inter, Noto_Sans_Ethiopic, Plus_Jakarta_Sans } from "next/font/google"
 import { I18nProvider } from "@/i18n-context"
 import { MarketplaceProvider } from "@/context/marketplace-context"
 import { MobileNavigation } from "@/components/ui/mobile-navigation"
 import { ReactNode } from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" })
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+})
+const ethiopic = Noto_Sans_Ethiopic({
+  subsets: ["ethiopic"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-ethiopic",
+  display: "swap",
+})
 
 export const metadata: Metadata = {
-  title: "EthioEstate | Find your place in Ethiopia",
-  description: "Explore homes, apartments, and local property listings across Ethiopia.",
+  title: "EthioEstate | Ethiopia's Real Estate Marketplace",
+  description:
+    "Buy, rent, and invest in verified properties across Ethiopia. Explore 12,000+ listings, off-plan projects, trusted agents, 3D tours and secure payments on EthioEstate.",
+  applicationName: "EthioEstate",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: "/icons/icon-192.png",
+    apple: "/apple-touch-icon.png",
+  },
+  openGraph: {
+    title: "EthioEstate | Ethiopia's Real Estate Marketplace",
+    description: "Verified listings, trusted agents, 3D tours and secure transactions across Ethiopia.",
+    type: "website",
+  },
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: ReactNode
-}) {
+export const viewport: Viewport = {
+  themeColor: "#0e3b2c",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+}
+
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="amharic">
-      <body className="bg-background text-foreground antialiased">
+    <html lang="en" className={`${inter.variable} ${jakarta.variable} ${ethiopic.variable}`}>
+      <body className="bg-background font-sans text-foreground antialiased">
         <I18nProvider>
           <MarketplaceProvider>
-            <div className="pb-20 md:pb-0">{children}</div>
+            <div className="pb-16 md:pb-0">{children}</div>
             <MobileNavigation />
           </MarketplaceProvider>
         </I18nProvider>

@@ -4,23 +4,52 @@
 
 :root {
   color-scheme: light;
-  --background: #f7f7f3;
-  --foreground: #172b25;
-  --primary: #1f5c47;
-  --secondary: #172b25;
-  --accent: #e4b06f;
-  --muted: #697871;
+  --background: #f7f6f2;
+  --cream: #faf8f3;
+  --surface: #f2f4ef;
+  --foreground: #13241d;
+  --muted: #67766f;
+  --line: #e6e9e3;
+  --brand: #14523c;
+  --deep: #0e3b2c;
+  --forest: #0a2f23;
+  --brand-soft: #e7f1ea;
+  --gold: #d6a441;
+  --gold-deep: #b8862b;
+  --gold-soft: #fbf1dd;
+  --ok: #1f7a4d;
+  --ok-soft: #e6f4ec;
+  --warn: #b7791f;
+  --warn-soft: #fdf3df;
+  --danger: #c0392b;
+  --danger-soft: #fdecea;
+  --info: #2f6fb0;
+  --info-soft: #eaf2fb;
+  --radius: 0.85rem;
 }
 
 html {
   scroll-behavior: smooth;
+  background: var(--background);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-family: var(--font-inter), var(--font-ethiopic), Inter, "Segoe UI", Arial, sans-serif;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-display {
+  font-family: var(--font-jakarta), var(--font-ethiopic), var(--font-inter), Inter, "Segoe UI", sans-serif;
+  letter-spacing: -0.02em;
 }
 
 ::selection {
@@ -31,30 +60,49 @@ body {
 button,
 a,
 input,
-select {
+select,
+textarea {
   -webkit-tap-highlight-color: transparent;
 }
 
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
-select:focus-visible {
-  outline-color: var(--primary);
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 
 .amharic {
-  font-family: "Noto Sans Ethiopic", sans-serif;
+  font-family: var(--font-ethiopic), "Noto Sans Ethiopic", var(--font-inter), sans-serif;
 }
 
+/* thin scrollbars inside panels and horizontal carousels */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.ee-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cfd8d2 transparent;
+}
+
+/* marketplace map styling (maplibre) */
 .property-map-marker {
-  max-width: 180px;
-  padding: 8px 12px;
+  max-width: 190px;
+  padding: 7px 13px;
   border: 2px solid #fff;
   border-radius: 999px;
-  background: #1f5c47;
+  background: #14523c;
   color: #fff;
-  box-shadow: 0 4px 16px rgb(23 43 37 / 24%);
-  font: 600 12px/1.2 Inter, "Segoe UI", Arial, sans-serif;
+  box-shadow: 0 4px 16px rgb(23 43 37 / 26%);
+  font: 700 12px/1.2 var(--font-inter), Inter, sans-serif;
   white-space: nowrap;
   cursor: pointer;
   transition: transform 160ms ease, background-color 160ms ease;
@@ -63,19 +111,19 @@ select:focus-visible {
 .property-map-marker:hover,
 .property-map-marker:focus-visible {
   z-index: 1;
-  background: #172b25;
+  background: #0e3b2c;
   transform: translateY(-2px);
 }
 
 .property-map-marker[aria-pressed="true"] {
-  border-color: #e4b06f;
-  background: #172b25;
-  box-shadow: 0 0 0 3px rgb(228 176 111 / 35%), 0 4px 16px rgb(23 43 37 / 24%);
+  border-color: #d6a441;
+  background: #0e3b2c;
+  box-shadow: 0 0 0 3px rgb(214 164 65 / 35%), 0 4px 16px rgb(23 43 37 / 26%);
 }
 
 .maplibregl-ctrl-group {
   overflow: hidden;
-  border: 1px solid #e1e6de !important;
+  border: 1px solid #e6e9e3 !important;
   border-radius: 12px !important;
   box-shadow: 0 4px 16px rgb(23 43 37 / 12%) !important;
 }
@@ -86,15 +134,25 @@ select:focus-visible {
   font-size: 10px !important;
 }
 
+/* thin gold scroll track for the mobile screen collections */
+.device-frame {
+  box-shadow:
+    0 0 0 9px #10241c,
+    0 0 0 10px #2a3a33,
+    0 28px 50px -30px rgba(11, 40, 29, 0.6);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  * {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    animation-iteration-count: 1 !important;
   }
 
   .property-map-marker {
