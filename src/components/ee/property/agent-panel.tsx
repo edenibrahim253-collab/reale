@@ -638,7 +638,7 @@ function AppointmentDialog({
     })
     return (
       <SuccessPanel
-        href="/customer#viewings"
+        href="/customer/viewings"
         linkLabel="View my viewings"
         onClose={onClose}
         title={kind === "in-person" ? "Viewing requested" : "Live video tour requested"}
@@ -760,7 +760,7 @@ function OfferDialog({
 
   if (status === "sent") {
     return (
-      <SuccessPanel href="/customer#negotiation" linkLabel="Track my offers" onClose={onClose} title="Offer submitted">
+      <SuccessPanel href="/customer/offers" linkLabel="Track my offers" onClose={onClose} title="Offer submitted">
         Your {purpose === "rent" ? "rental offer" : "offer"} of {etb(numericAmount)} was sent to {agent.name}. You will be
         notified when the owner responds.
       </SuccessPanel>

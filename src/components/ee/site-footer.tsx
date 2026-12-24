@@ -13,11 +13,13 @@ const columns = [
     ],
   },
   {
-    title: "Projects",
+    title: "Explore",
     links: [
-      { label: "EthioTower Residence", href: "/projects/ethiotower-residence" },
-      { label: "All off-plan projects", href: "/projects" },
-      { label: "Developers", href: "/projects" },
+      { label: "Map search", href: "/map" },
+      { label: "Off-plan projects", href: "/projects" },
+      { label: "Developers & projects", href: "/developers" },
+      { label: "Real estate agencies", href: "/agencies" },
+      { label: "Property owners", href: "/owners" },
     ],
   },
   {

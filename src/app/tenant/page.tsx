@@ -1,166 +1,173 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { CalendarDays, Check, FileText, MapPin, MessageSquare, Wrench } from "lucide-react"
+import {
+  ArrowRight,
+  CalendarDays,
+  CreditCard,
+  FileText,
+  MapPin,
+  MessageSquare,
+  TrendingUp,
+  Wrench,
+} from "lucide-react"
 import { PortalShell } from "@/components/ee/portal-shell"
-import { Card, Panel, Pill, Progress } from "@/components/ee/ui"
-import { IMG, etb, maintenanceRequests } from "@/lib/ee-data"
+import { PageBreadcrumbs } from "@/components/ee/page-header"
+import { Card, IconBox, Metric, Panel, Pill, Progress } from "@/components/ee/ui"
+import { etb } from "@/lib/ee-data"
+import { tenantLease, tenantPayments, tenantRequests } from "@/lib/tenant-data"
 
 export const metadata: Metadata = {
-  title: "My Lease | EthioEstate Tenant Portal",
-  description: "View your lease, pay rent, raise maintenance requests and message your landlord.",
+  title: "Tenant Dashboard | EthioEstate Tenant Portal",
+  description: "Overview of your lease, rent payments, maintenance requests and landlord messages.",
 }
 
-const payments = [
-  { period: "Dec 2026", amount: 35_000, due: "Dec 05, 2026", status: "Paid", tone: "green" as const },
-  { period: "Jan 2027", amount: 35_000, due: "Jan 05, 2027", status: "Due in 14 days", tone: "gold" as const },
-  { period: "Feb 2027", amount: 35_000, due: "Feb 05, 2027", status: "Upcoming", tone: "grey" as const },
-]
-
-const tracking = [
-  { label: "Submitted", time: "Dec 23, 10:24 AM", done: true },
-  { label: "Acknowledged", time: "Dec 23, 11:10 AM", done: true },
-  { label: "In Progress", time: "Technician assigned", active: true },
-  { label: "Resolved", time: "Awaiting confirmation", done: false },
+const modules = [
+  { label: "My Lease", desc: "Property, terms, documents and renewal options.", href: "/tenant/lease", icon: FileText, meta: `Lease #${tenantLease.id}` },
+  { label: "Rent Payments", desc: "Pay rent, view due dates and download receipts.", href: "/tenant/payments", icon: CreditCard, meta: `Next due ${tenantLease.nextPayment}` },
+  { label: "Maintenance Requests", desc: "Track open repairs and past requests.", href: "/tenant/maintenance", icon: Wrench, meta: `${tenantRequests.length} requests` },
+  { label: "Messages & Landlord", desc: "Message your landlord and property manager.", href: "/tenant/messages", icon: MessageSquare, meta: `Landlord ${tenantLease.landlordResponse}` },
+  { label: "Market Intelligence", desc: "Rent trends and comparables in your area.", href: "/tenant/market-intelligence", icon: TrendingUp, meta: "Bole rent trends" },
 ]
 
 export default function TenantPortalPage() {
+  const nextPayment = tenantPayments.find((payment) => payment.status !== "Paid")
+  const openRequest = tenantRequests.find((request) => request.status === "In Progress")
+
   return (
-    <PortalShell active="My Lease" portal="tenant">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <PortalShell portal="tenant">
+      <PageBreadcrumbs portal="tenant" />
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-golddeep">Tenant portal</p>
-          <h1 className="mt-1 font-display text-[28px] font-extrabold leading-tight">My Lease</h1>
+          <h1 className="mt-1 font-display text-[28px] font-extrabold leading-tight">Welcome back, Selam</h1>
           <p className="mt-1 text-[13px] text-muted">
-            Bole Apartment – Unit 302 · Lease #L-1043 · Jun 01, 2026 – May 31, 2027
+            {tenantLease.unit} · Lease #{tenantLease.id} · {tenantLease.period}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Link className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-[13px] font-bold text-cream" href="/mobile/tenant">
-            Rental tools <Wrench className="h-4 w-4" />
-          </Link>
-          <Link className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-card px-4 text-[13px] font-semibold" href="/messages">
-            <MessageSquare className="h-4 w-4" /> Contact landlord
-          </Link>
-        </div>
-      </div>
-
-      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-        <Panel title="My Rental Property" icon={<FileText className="h-4 w-4 text-primary" />}>
-          <div className="flex flex-wrap gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="2 Bedroom Apartment in Bole" className="h-36 w-56 rounded-xl object-cover" src={IMG.townhouse} />
-            <div className="min-w-[240px] flex-1">
-              <p className="font-display text-[18px] font-extrabold">2 Bedroom Apartment</p>
-              <p className="mt-1 flex items-center gap-1.5 text-[12.5px] text-muted">
-                <MapPin className="h-3.5 w-3.5" /> Bole, Addis Ababa
-              </p>
-              <dl className="mt-4 grid grid-cols-2 gap-3 text-[12.5px]">
-                <div className="rounded-xl bg-surface/70 px-3 py-2">
-                  <dt className="text-[11px] text-muted">Monthly Rent</dt>
-                  <dd className="font-display text-[16px] font-extrabold text-primary">{etb(35_000)}</dd>
-                </div>
-                <div className="rounded-xl bg-goldsoft/70 px-3 py-2">
-                  <dt className="text-[11px] text-muted">Next Payment</dt>
-                  <dd className="font-display text-[16px] font-extrabold">Jan 5, 2027</dd>
-                </div>
-              </dl>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <Pill tone="green">Lease Active</Pill>
-                <Pill tone="grey">Deposit: {etb(70_000)}</Pill>
-              </div>
-            </div>
-          </div>
-          <div className="mt-4">
-            <p className="flex items-center justify-between text-[11.5px] font-semibold text-muted">
-              <span>Lease term progress</span>
-              <span>54% · ends May 31, 2027</span>
-            </p>
-            <Progress className="mt-2" value={54} />
-          </div>
-        </Panel>
-
-        <Panel id="payments" className="scroll-mt-24" title="Rent Payments" icon={<CalendarDays className="h-4 w-4 text-primary" />}>
-          <ul className="divide-y divide-line text-[12.5px]">
-            {payments.map((payment) => (
-              <li className="flex items-center gap-2 py-3" key={payment.period}>
-                <span className="font-bold">{payment.period}</span>
-                <span className="text-muted">Due {payment.due}</span>
-                <span className="ml-auto font-bold">{etb(payment.amount)}</span>
-                <Pill tone={payment.tone}>{payment.status}</Pill>
-              </li>
-            ))}
-          </ul>
-          <button className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[13px] font-bold text-cream" type="button">
-            Pay {etb(35_000)} with Telebirr
-          </button>
-        </Panel>
-      </div>
-
-      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" id="maintenance">
-        <Panel title="Maintenance Requests" icon={<Wrench className="h-4 w-4 text-primary" />} action={<button className="text-[12px] font-semibold text-primary" type="button">+ New request</button>}>
-          <ul className="space-y-2.5">
-            {maintenanceRequests.map((request) => (
-              <li className="flex items-center gap-3 rounded-xl border border-line p-2.5" key={request.id}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img alt="" className="h-12 w-12 rounded-lg object-cover" src={request.image} />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[12.5px] font-bold">{request.title}</span>
-                  <span className="block text-[11px] text-muted">{request.id}</span>
-                </span>
-                <Pill tone={request.status === "In Progress" ? "gold" : request.status === "Resolved" ? "green" : "grey"}>
-                  {request.status}
-                </Pill>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-
-        <Panel title="Request Details — Water Leakage" icon={<Wrench className="h-4 w-4 text-primary" />} action={<Pill tone="gold">In Progress</Pill>}>
-          <div className="flex flex-wrap gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="Water leakage under the kitchen sink" className="h-28 w-40 rounded-xl object-cover" src={IMG.maintenance} />
-            <div className="min-w-0 flex-1">
-              <p className="text-[12px] text-muted">#MR-2045 · Dec 23, 2026, 10:24 AM</p>
-              <p className="mt-1 text-[13px] font-semibold">Bole Apartment – Unit 302</p>
-              <p className="mt-2 text-[12.5px] leading-6 text-foreground/80">
-                Water is leaking from the kitchen sink and needs urgent repair.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Link className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line px-3 text-[12px] font-semibold" href="/messages">
-                  <MessageSquare className="h-3.5 w-3.5" /> Message
-                </Link>
-                <button className="inline-flex h-9 items-center rounded-xl bg-primary px-3 text-[12px] font-bold text-cream" type="button">
-                  Confirm resolved
-                </button>
-              </div>
-            </div>
-          </div>
-          <ol className="mt-4 grid grid-cols-4 gap-2">
-            {tracking.map((step) => (
-              <li className="text-center" key={step.label}>
-                <span className={`mx-auto grid h-7 w-7 place-items-center rounded-full ${step.done ? "bg-ok text-white" : step.active ? "bg-gold text-deep ring-2 ring-gold" : "bg-surface text-muted ring-1 ring-line"}`}>
-                  {step.done ? <Check className="h-3.5 w-3.5" /> : <Wrench className="h-3.5 w-3.5" />}
-                </span>
-                <p className="mt-1.5 text-[11px] font-semibold">{step.label}</p>
-                <p className="text-[10px] text-muted">{step.time}</p>
-              </li>
-            ))}
-          </ol>
-        </Panel>
-      </div>
-
-      <Card className="mt-5 flex flex-wrap items-center gap-4 p-4">
-        <span className="grid h-11 w-11 place-items-center rounded-xl bg-brandsoft text-primary">
-          <MessageSquare className="h-5 w-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-display text-[15px] font-bold">Chat with your landlord</p>
-          <p className="text-[12.5px] text-muted">Ato Daniel Bekele replies within a few hours in the app.</p>
-        </div>
-        <Link className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-[12.5px] font-bold text-cream" href="/messages">
-          Open messages
+        <Link
+          className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-[13px] font-bold text-cream"
+          href="/tenant/payments"
+        >
+          <CreditCard className="h-4 w-4" /> Pay rent
         </Link>
-      </Card>
+      </div>
+
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Metric icon={<FileText className="h-5 w-5" />} label="Monthly rent" value={etb(tenantLease.monthlyRent)} />
+        <Metric icon={<CalendarDays className="h-5 w-5" />} label="Next payment" tone="gold" value={tenantLease.nextPayment} />
+        <Metric icon={<Wrench className="h-5 w-5" />} label="Open requests" tone="red" value={tenantRequests.filter((r) => r.status === "In Progress").length} />
+        <Metric icon={<TrendingUp className="h-5 w-5" />} label="Lease remaining" tone="green" value={`${tenantLease.daysRemaining} days`} />
+      </div>
+
+      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <div className="space-y-5">
+          <Panel
+            action={<Link className="text-[12px] font-semibold text-primary" href="/tenant/lease">Lease details →</Link>}
+            icon={<FileText className="h-4 w-4 text-primary" />}
+            title="My Rental Property"
+          >
+            <div className="flex flex-wrap gap-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img alt={tenantLease.propertyTitle} className="h-32 w-48 rounded-xl object-cover" src={tenantLease.image} />
+              <div className="min-w-[220px] flex-1">
+                <p className="font-display text-[18px] font-extrabold">{tenantLease.propertyTitle}</p>
+                <p className="mt-1 flex items-center gap-1.5 text-[12.5px] text-muted">
+                  <MapPin className="h-3.5 w-3.5" /> {tenantLease.location}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Pill tone="green">Lease active</Pill>
+                  <Pill tone="grey">Deposit: {etb(tenantLease.deposit)}</Pill>
+                  <Pill tone="gold">Next payment: {tenantLease.nextPayment}</Pill>
+                </div>
+              </div>
+            </div>
+            <div className="mt-4">
+              <p className="flex items-center justify-between text-[11.5px] font-semibold text-muted">
+                <span>Lease term progress</span>
+                <span>{tenantLease.termProgress}% · ends May 31, 2027</span>
+              </p>
+              <Progress className="mt-2" value={tenantLease.termProgress} />
+            </div>
+          </Panel>
+
+          <Panel action={<Link className="text-[12px] font-semibold text-primary" href="/tenant/maintenance">All requests →</Link>} title="Maintenance Snapshot">
+            <ul className="space-y-2.5">
+              {tenantRequests.slice(0, 2).map((request) => (
+                <li className="flex items-center gap-3 rounded-xl border border-line p-2.5" key={request.id}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img alt="" className="h-12 w-12 rounded-lg object-cover" src={request.image} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[12.5px] font-bold">{request.title}</span>
+                    <span className="block text-[11px] text-muted">{request.code} · {request.status}</span>
+                  </span>
+                  <Link className="inline-flex h-9 items-center rounded-lg border border-line px-3 text-[12px] font-semibold" href={`/tenant/maintenance/${request.id}`}>
+                    View
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </div>
+
+        <div className="space-y-5">
+          <Panel
+            action={<Link className="text-[12px] font-semibold text-primary" href="/tenant/payments">Payments →</Link>}
+            icon={<CreditCard className="h-4 w-4 text-primary" />}
+            title="Next Rent Payment"
+          >
+            {nextPayment && (
+              <>
+                <p className="text-[11.5px] text-muted">{nextPayment.period} · due {nextPayment.due}</p>
+                <p className="mt-1 font-display text-[26px] font-extrabold">{etb(nextPayment.amount)}</p>
+                <Pill className="mt-2" tone={nextPayment.tone}>{nextPayment.status}</Pill>
+                <Link
+                  className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[13px] font-bold text-cream"
+                  href="/tenant/payments"
+                >
+                  Pay {etb(nextPayment.amount)} with Telebirr
+                </Link>
+              </>
+            )}
+          </Panel>
+
+          <div className="grid gap-3">
+            {modules.map(({ label, desc, href, icon: Icon, meta }) => (
+              <Link
+                className="group flex items-center gap-3 rounded-2xl border border-line bg-card p-4 shadow-card transition hover:-translate-y-0.5 hover:border-primary/40"
+                href={href}
+                key={href}
+              >
+                <IconBox>
+                  <Icon className="h-5 w-5" />
+                </IconBox>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-[14px] font-bold">{label}</span>
+                  <span className="block text-[11.5px] text-muted">{desc}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-primary transition group-hover:translate-x-0.5" />
+              </Link>
+            ))}
+          </div>
+
+          {openRequest && (
+            <Card className="flex items-center gap-3 border-gold/40 bg-goldsoft/70 p-4">
+              <Wrench className="h-5 w-5 shrink-0 text-golddeep" />
+              <p className="min-w-0 flex-1 text-[12px] leading-5">
+                <span className="block font-bold">{openRequest.title} · in progress</span>
+                <span className="text-muted">{openRequest.assignee}</span>
+              </p>
+              <Link className="inline-flex h-9 shrink-0 items-center rounded-lg bg-card px-3 text-[12px] font-semibold" href={`/tenant/maintenance/${openRequest.id}`}>
+                Track
+              </Link>
+            </Card>
+          )}
+
+          <p className="text-[11.5px] text-muted">
+            <span className="font-semibold">Meta:</span> module shortcuts above replace the old anchor links. Rental tools also live in the{" "}
+            <Link className="font-semibold text-primary underline" href="/mobile/tenant">mobile tenant experience</Link>.
+          </p>
+        </div>
+      </div>
     </PortalShell>
   )
 }

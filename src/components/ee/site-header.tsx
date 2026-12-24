@@ -10,7 +10,9 @@ import { useTranslation } from "@/i18n-context"
 const navLinks = [
   { href: "/search?purpose=sale", label: "Buy" },
   { href: "/search?purpose=rent", label: "Rent" },
+  { href: "/map", label: "Map" },
   { href: "/projects", label: "Projects" },
+  { href: "/agencies", label: "Agencies" },
   { href: "/agents", label: "Agents" },
   { href: "/owner/add-property", label: "Sell" },
   { href: "/dashboard", label: "Dashboard" },
@@ -60,7 +62,7 @@ export function SiteHeader() {
           <Link aria-label="Saved properties" className="hidden h-9 w-9 place-items-center rounded-lg text-foreground hover:bg-white sm:grid" href="/saved">
             <Heart className="h-[18px] w-[18px]" />
           </Link>
-          <Link aria-label="Notifications" className="relative hidden h-9 w-9 place-items-center rounded-lg text-foreground hover:bg-white sm:grid" href="/customer#notifications">
+          <Link aria-label="Notifications" className="relative hidden h-9 w-9 place-items-center rounded-lg text-foreground hover:bg-white sm:grid" href="/customer/notifications">
             <Bell className="h-[18px] w-[18px]" />
             <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-danger ring-2 ring-cream" />
           </Link>

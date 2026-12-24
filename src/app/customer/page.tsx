@@ -16,39 +16,42 @@ import {
   Wallet,
 } from "lucide-react"
 import { PortalShell } from "@/components/ee/portal-shell"
-import { SettingsPanel } from "@/components/ee/settings-panel"
-import { FavoritesCarousel } from "@/components/ee/favorites-carousel"
+import { PageBreadcrumbs } from "@/components/ee/page-header"
 import { Avatar, Card, IconBox, Metric, Panel, Pill } from "@/components/ee/ui"
-import { IMG, etb, listings, notifications } from "@/lib/ee-data"
+import { IMG, etb } from "@/lib/ee-data"
+import {
+  customerFavorites,
+  customerLeads,
+  customerMessagesPreview,
+  customerOffer,
+  customerTransactions,
+  customerViewings,
+} from "@/lib/customer-data"
 
 export const metadata: Metadata = {
-  title: "My Dashboard | EthioEstate",
-  description: "Track favorites, viewings, negotiations, reservations and transactions in one place.",
+  title: "My Dashboard | EthioEstate Customer Portal",
+  description: "Overview of your favorites, viewings, negotiations, reservations and transactions.",
 }
 
-const favorites = [
-  { slug: "luxury-villa-ayat", title: "4 Bedroom House", location: "Lebu, Addis Ababa", price: etb(28_500_000), image: IMG.villa },
-  { slug: "3-bedroom-apartment-bole", title: "2 Bedroom Apartment", location: "Bole, Addis Ababa", price: etb(15_800_000), image: IMG.apartment },
-  { slug: "modern-apartment-gerji", title: "Luxury Villa", location: "Gerji, Addis Ababa", price: etb(48_000_000), image: IMG.interior },
-  { slug: "ethiotower-residence-offplan", title: "Off-plan Apartment", location: "Ayat, Addis Ababa", price: "From ETB 9,500,000", image: IMG.tower },
-]
-
-const leads = [
-  { id: "LD-1056 – 3BR Apartment (Bole)", status: "Interested", tone: "green" as const, next: "Dec 24, 2026" },
-  { id: "LD-1049 – Villa (Gerji)", status: "Follow-up", tone: "gold" as const, next: "Dec 26, 2026" },
-  { id: "LD-1042 – Off-plan Unit (Ayat)", status: "Qualified", tone: "green" as const, next: "Dec 27, 2026" },
-]
-
-const transactions = [
-  { label: "Reservation – Unit A-504", amount: etb(500_000), status: "Confirmed", tone: "green" as const, date: "Dec 18, 2026" },
-  { label: "Offer Deposit – Bole Apt.", amount: etb(1_000_000), status: "Paid", tone: "green" as const, date: "Dec 10, 2026" },
-  { label: "Commission Payment", amount: etb(120_000), status: "Completed", tone: "blue" as const, date: "Nov 28, 2026" },
+const modules = [
+  { label: "Favorites", href: "/customer/favorites", icon: Heart, meta: "12 saved homes" },
+  { label: "My Leads", href: "/customer/leads", icon: Users, meta: "6 active leads" },
+  { label: "Viewings & Appointments", href: "/customer/viewings", icon: CalendarDays, meta: "3 upcoming" },
+  { label: "Offers & Negotiation", href: "/customer/offers", icon: Handshake, meta: "2 open offers" },
+  { label: "Reservations", href: "/customer/reservations", icon: Wallet, meta: "1 confirmed" },
+  { label: "Contracts", href: "/customer/contracts", icon: Check, meta: "E-sign ready" },
+  { label: "Transactions", href: "/customer/transactions", icon: Wallet, meta: "4 payments" },
+  { label: "Live Video Co-Touring", href: "/customer/cotour", icon: Video, meta: "Start a tour" },
 ]
 
 export default function CustomerDashboardPage() {
+  const viewing = customerViewings[0]
+  const lead = customerLeads[0]
+
   return (
-    <PortalShell active="Dashboard" portal="customer">
-      <section className="relative mb-5 overflow-hidden rounded-2xl text-cream">
+    <PortalShell portal="customer">
+      <PageBreadcrumbs portal="customer" />
+      <section className="relative mb-5 mt-3 overflow-hidden rounded-2xl text-cream">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img alt="" className="absolute inset-0 h-full w-full object-cover" src={IMG.hero} />
         <div className="absolute inset-0 bg-gradient-to-r from-forest via-forest/85 to-forest/25" />
@@ -69,234 +72,213 @@ export default function CustomerDashboardPage() {
         </div>
       </section>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
-        <div className="space-y-5">
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
-            <Metric icon={<Heart className="h-5 w-5" />} label="Favorites" tone="red" value="12" />
-            <Metric icon={<Users className="h-5 w-5" />} label="Active Leads" tone="green" value="6" />
-            <Metric icon={<CalendarDays className="h-5 w-5" />} label="Upcoming Viewings" tone="gold" value="3" />
-            <Metric icon={<Handshake className="h-5 w-5" />} label="Negotiations" tone="gold" value="2" />
-            <Metric icon={<Wallet className="h-5 w-5" />} label="Reservation" tone="green" value="1" />
-            <Metric icon={<Wallet className="h-5 w-5" />} label="Transactions" tone="green" value="4" />
-          </div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+        <Metric icon={<Heart className="h-5 w-5" />} label="Favorites" tone="red" value="12" />
+        <Metric icon={<Users className="h-5 w-5" />} label="Active Leads" tone="green" value={customerLeads.length} />
+        <Metric icon={<CalendarDays className="h-5 w-5" />} label="Viewings" tone="gold" value={customerViewings.length} />
+        <Metric icon={<Handshake className="h-5 w-5" />} label="Negotiations" tone="gold" value="2" />
+        <Metric icon={<Wallet className="h-5 w-5" />} label="Reservation" tone="green" value="1" />
+        <Metric icon={<Wallet className="h-5 w-5" />} label="Transactions" tone="green" value={customerTransactions.length} />
+      </div>
 
-          <div className="grid gap-5 lg:grid-cols-2" id="viewings">
-            <Panel title="Upcoming Viewing" icon={<CalendarDays className="h-4 w-4 text-primary" />} action={<Link className="text-[12px] font-semibold text-primary" href="/customer#viewings">View All →</Link>}>
-              <div className="flex flex-wrap gap-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img alt="3 Bedroom Apartment in Bole" className="h-28 w-40 rounded-xl object-cover" src={IMG.apartment} />
-                <div className="min-w-0 flex-1">
-                  <p className="font-display text-[16px] font-extrabold">3 Bedroom Apartment</p>
-                  <p className="text-[12px] text-muted">Bole, Addis Ababa</p>
-                  <ul className="mt-2 space-y-1 text-[12px] text-foreground/80">
-                    <li className="flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5 text-muted" /> Tue, Dec 29, 2026</li>
-                    <li className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-muted" /> 10:00 AM – 11:00 AM</li>
-                  </ul>
-                  <div className="mt-2 flex items-center gap-2">
-                    <Avatar alt="Mekdes T." size={28} src={IMG.avatarAgent} ring={false} />
-                    <span>
-                      <span className="block text-[12px] font-bold">Mekdes T.</span>
-                      <span className="block text-[10.5px] text-ok">Verified Agent</span>
-                    </span>
-                  </div>
+      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <div className="grid gap-5 lg:grid-cols-2">
+          <Panel
+            action={<Link className="text-[12px] font-semibold text-primary" href="/customer/viewings">View all →</Link>}
+            icon={<CalendarDays className="h-4 w-4 text-primary" />}
+            title="Upcoming Viewing"
+          >
+            <div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img alt={viewing.title} className="h-36 w-full rounded-xl object-cover" src={IMG.apartment} />
+              <div className="mt-3 min-w-0">
+                <p className="font-display text-[16px] font-extrabold">{viewing.title}</p>
+                <p className="text-[12px] text-muted">{viewing.location}</p>
+                <ul className="mt-2 space-y-1 text-[12px] text-foreground/80">
+                  <li className="flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5 text-muted" /> {viewing.date}</li>
+                  <li className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-muted" /> {viewing.time}</li>
+                </ul>
+                <div className="mt-2 flex items-center gap-2">
+                  <Avatar alt={viewing.agent} size={28} src={viewing.agentAvatar} ring={false} />
+                  <span>
+                    <span className="block text-[12px] font-bold">{viewing.agent}</span>
+                    <span className="block text-[10.5px] text-ok">Verified Agent</span>
+                  </span>
                 </div>
               </div>
-              <div className="mt-4 grid grid-cols-2 gap-2.5">
-                <Link className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary text-[12.5px] font-bold text-cream" href="/messages">
-                  <Video className="h-4 w-4" /> Join Video Tour
-                </Link>
-                <Link className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-line text-[12.5px] font-bold" href="/messages">
-                  <CalendarDays className="h-4 w-4" /> Reschedule
-                </Link>
-              </div>
-            </Panel>
-
-            <Panel id="negotiation" className="scroll-mt-24" title="Active Negotiation" icon={<Handshake className="h-4 w-4 text-primary" />} action={<Link className="text-[12px] font-semibold text-primary" href="/messages">View All →</Link>}>
-              <div className="flex flex-wrap gap-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img alt="Luxury Apartment in Kazanchis" className="h-28 w-40 rounded-xl object-cover" src={IMG.interior} />
-                <div className="min-w-0 flex-1">
-                  <p className="font-display text-[16px] font-extrabold">Luxury Apartment</p>
-                  <p className="text-[12px] text-muted">Kazanchis, Addis Ababa</p>
-                  <dl className="mt-2 space-y-1 text-[12px]">
-                    <div className="flex justify-between gap-3">
-                      <dt className="text-muted">Your Offer:</dt>
-                      <dd className="font-bold">{etb(34_000_000)}</dd>
-                    </div>
-                    <div className="flex justify-between gap-3">
-                      <dt className="text-muted">Seller Counter:</dt>
-                      <dd className="font-bold">{etb(36_500_000)}</dd>
-                    </div>
-                  </dl>
-                  <Pill className="mt-2" tone="gold">In Negotiation</Pill>
-                </div>
-              </div>
-              <ol className="mt-4 grid grid-cols-4 gap-1 text-center text-[10.5px] font-semibold">
-                {["Offer", "Counter", "Discussion", "Agreement"].map((step, index) => (
-                  <li key={step}>
-                    <span className={`mx-auto grid h-6 w-6 place-items-center rounded-full text-[10px] ${index < 2 ? "bg-ok text-white" : "bg-surface text-muted ring-1 ring-line"}`}>
-                      {index < 2 ? <Check className="h-3 w-3" /> : index + 1}
-                    </span>
-                    <p className="mt-1 text-foreground/80">{step}</p>
-                  </li>
-                ))}
-              </ol>
-              <Link className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[12.5px] font-bold text-cream" href="/messages">
-                Continue Negotiation
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <Link className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary text-[12.5px] font-bold text-cream" href="/customer/cotour">
+                <Video className="h-4 w-4" /> Join video tour
               </Link>
-            </Panel>
-          </div>
+              <Link className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-line text-[12.5px] font-bold" href="/customer/viewings">
+                <CalendarDays className="h-4 w-4" /> Reschedule
+              </Link>
+            </div>
+          </Panel>
 
           <Panel
-            id="favorites"
-            className="scroll-mt-24"
-            title="My Favorites (12)"
-            icon={<Heart className="h-4 w-4 text-danger" />}
-            action={<Link className="text-[12px] font-semibold text-primary" href="/saved">View All →</Link>}
+            action={<Link className="text-[12px] font-semibold text-primary" href="/customer/offers">View all →</Link>}
+            icon={<Handshake className="h-4 w-4 text-primary" />}
+            title="Active Negotiation"
           >
-            <FavoritesCarousel items={favorites} />
+            <div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img alt={customerOffer.title} className="h-36 w-full rounded-xl object-cover" src={customerOffer.image} />
+              <div className="mt-3 min-w-0">
+                <p className="font-display text-[16px] font-extrabold">{customerOffer.title}</p>
+                <p className="text-[12px] text-muted">{customerOffer.location}</p>
+                <dl className="mt-2 space-y-1 text-[12px]">
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-muted">Your offer:</dt>
+                    <dd className="font-bold whitespace-nowrap">{etb(customerOffer.yourOffer)}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-muted">Seller counter:</dt>
+                    <dd className="font-bold whitespace-nowrap">{etb(customerOffer.sellerCounter)}</dd>
+                  </div>
+                </dl>
+                <Pill className="mt-2" tone="gold">{customerOffer.status}</Pill>
+              </div>
+            </div>
+            <ol className="mt-4 grid grid-cols-4 gap-1 text-center text-[10.5px] font-semibold">
+              {customerOffer.steps.map((step, index) => (
+                <li key={step}>
+                  <span className={`mx-auto grid h-6 w-6 place-items-center rounded-full text-[10px] ${index < 2 ? "bg-ok text-white" : "bg-surface text-muted ring-1 ring-line"}`}>
+                    {index < 2 ? <Check className="h-3 w-3" /> : index + 1}
+                  </span>
+                  <p className="mt-1 text-foreground/80">{step}</p>
+                </li>
+              ))}
+            </ol>
+            <Link className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[12.5px] font-bold text-cream" href="/customer/offers">
+              Continue negotiation
+            </Link>
           </Panel>
-
-          <div className="grid gap-5 lg:grid-cols-2" id="leads">
-            <Panel title="Lead Details & Follow-up" icon={<Users className="h-4 w-4 text-primary" />}>
-              <ul className="divide-y divide-line text-[12px]">
-                {leads.map((lead) => (
-                  <li className="flex items-center gap-2 py-2.5" key={lead.id}>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">{lead.id}</span>
-                      <span className="block text-[11px] text-muted">Next follow-up: {lead.next}</span>
-                    </span>
-                    <Pill tone={lead.tone}>{lead.status}</Pill>
-                    <span className="grid h-8 w-8 place-items-center rounded-full border border-line text-primary">
-                      <Phone className="h-3.5 w-3.5" />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-
-            <Panel id="transactions" className="scroll-mt-24" title="Transaction History" icon={<Wallet className="h-4 w-4 text-primary" />}>
-              <ul className="divide-y divide-line text-[12px]">
-                {transactions.map((item) => (
-                  <li className="flex items-center gap-2 py-2.5" key={item.label}>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">{item.label}</span>
-                      <span className="block text-[11px] text-muted">{item.date}</span>
-                    </span>
-                    <span className="font-bold whitespace-nowrap">{item.amount}</span>
-                    <Pill tone={item.tone}>{item.status}</Pill>
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-          </div>
         </div>
 
-        <aside className="space-y-5">
-          <Panel title="Messages & Calls (Masked)" icon={<Phone className="h-4 w-4 text-primary" />} action={<Link className="text-[12px] font-semibold text-primary" href="/messages">View All →</Link>}>
-            <ul className="space-y-3">
-              <li className="flex items-start gap-3">
-                <Avatar alt="Mekdes T." size={38} src={IMG.avatarAgent} ring={false} />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[12.5px] font-bold">Agent – Mekdes T.</p>
-                  <p className="truncate text-[11.5px] text-muted">The owner is open to a counter offer …</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-[10.5px] text-muted">10:24 AM</p>
-                  <span className="mt-1 inline-grid h-5 w-5 place-items-center rounded-full bg-ok text-[10px] font-bold text-white">2</span>
+        <Panel action={<Link className="text-[12px] font-semibold text-primary" href="/customer/favorites">All {customerFavorites.length + 8} →</Link>} icon={<Heart className="h-4 w-4 text-danger" />} title="Recent Favorites">
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {customerFavorites.slice(0, 2).map((item) => (
+              <li className="overflow-hidden rounded-xl border border-line" key={item.slug}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img alt={item.title} className="h-24 w-full object-cover" src={item.image} />
+                <div className="p-2.5">
+                  <p className="truncate text-[12.5px] font-bold">{item.title}</p>
+                  <p className="truncate text-[11px] text-muted">{item.location}</p>
+                  <p className="text-[11.5px] font-bold text-primary">{item.price}</p>
                 </div>
               </li>
-              <li className="flex items-start gap-3">
-                <Avatar alt="Sunrise Real Estate" size={38} src={IMG.avatarOwner} ring={false} />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[12.5px] font-bold">Owner – Sunrise Real Estate</p>
-                  <p className="truncate text-[11.5px] text-muted">Viewing confirmed for Dec 29, 10:00 AM.</p>
-                </div>
-                <p className="text-[10.5px] text-muted">Yesterday</p>
+            ))}
+          </ul>
+          <div className="mt-4">
+            {modules.slice(0, 4).map(({ label, href, icon: Icon, meta }) => (
+              <Link className="flex items-center gap-3 rounded-xl px-1 py-2 text-[12.5px] hover:bg-surface/70" href={href} key={href}>
+                <IconBox className="h-8 w-8"><Icon className="h-4 w-4" /></IconBox>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{label}</span>
+                  <span className="block text-[11px] text-muted">{meta}</span>
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 text-muted" />
+              </Link>
+            ))}
+          </div>
+        </Panel>
+      </div>
+
+      <div className="mt-5 grid gap-5 xl:grid-cols-3">
+        <Panel action={<Link className="text-[12px] font-semibold text-primary" href="/customer/leads">All leads →</Link>} title="Lead Follow-up">
+          <ul className="divide-y divide-line text-[12px]">
+            {customerLeads.slice(0, 3).map((item) => (
+              <li className="flex items-center gap-2 py-2.5" key={item.id}>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{item.id} – {item.property}</span>
+                  <span className="block text-[11px] text-muted">Next follow-up: {item.next}</span>
+                </span>
+                <Pill tone={item.tone}>{item.status}</Pill>
               </li>
-            </ul>
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              <Link className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-primary text-[11.5px] font-bold text-cream" href="/messages">
-                Chat
-              </Link>
-              <Link className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-line text-[11.5px] font-semibold" href="/messages">
-                <Phone className="h-3.5 w-3.5" /> Audio
-              </Link>
-              <Link className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-line text-[11.5px] font-semibold" href="/messages">
-                <Video className="h-3.5 w-3.5" /> Video
-              </Link>
-            </div>
-          </Panel>
+            ))}
+          </ul>
+        </Panel>
 
-          <Panel id="cotour" className="scroll-mt-24" title="Live Video Co-Touring" icon={<Video className="h-4 w-4 text-primary" />} action={<Link className="text-[12px] font-semibold text-primary" href="/messages">Start Tour →</Link>}>
-            <p className="text-[11.5px] text-muted">Virtual Co-Tour with Agent</p>
-            <div className="relative mt-2 overflow-hidden rounded-xl">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img alt="Live video co-tour with an agent" className="h-40 w-full object-cover" src={IMG.interior} />
-              <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-md bg-danger px-2 py-0.5 text-[10.5px] font-bold text-white">● LIVE</span>
-              <div className="absolute right-3 top-3 flex flex-col gap-2">
-                <Avatar alt="Agent" size={34} src={IMG.avatarOwner} ring />
-                <Avatar alt="Agent" size={34} src={IMG.avatarAgent} ring />
-              </div>
-              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
-                {[Phone, Video, MessageSquare].map((Icon, index) => (
-                  <span className={`grid h-8 w-8 place-items-center rounded-full ${index === 2 ? "bg-danger text-white" : "bg-black/60 text-white"}`} key={index}>
-                    <Icon className="h-3.5 w-3.5" />
-                  </span>
-                ))}
-              </div>
-            </div>
-          </Panel>
+        <Panel action={<Link className="text-[12px] font-semibold text-primary" href="/customer/transactions">All →</Link>} title="Transactions">
+          <ul className="divide-y divide-line text-[12px]">
+            {customerTransactions.slice(0, 3).map((item) => (
+              <li className="flex items-center gap-2 py-2.5" key={item.label}>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{item.label}</span>
+                  <span className="block text-[11px] text-muted">{item.date}</span>
+                </span>
+                <span className="font-bold whitespace-nowrap">{etb(item.amount)}</span>
+                <Pill tone={item.tone}>{item.status}</Pill>
+              </li>
+            ))}
+          </ul>
+        </Panel>
 
-          <Panel id="notifications" className="scroll-mt-24" title="Notifications" icon={<Bell className="h-4 w-4 text-primary" />} action={<span className="text-[11.5px] text-muted">View All →</span>}>
+        <div className="space-y-5">
+          <Panel action={<Link className="text-[12px] font-semibold text-primary" href="/messages">Inbox →</Link>} icon={<Phone className="h-4 w-4 text-primary" />} title="Messages & Calls">
             <ul className="space-y-3">
-              {notifications.slice(0, 3).map((item) => (
-                <li className="flex gap-2.5" key={item.title}>
-                  <IconBox className="h-8 w-8" tone={item.tone}>
-                    <Bell className="h-3.5 w-3.5" />
-                  </IconBox>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[12px] font-bold">{item.title}</span>
-                    <span className="block text-[11px] leading-4 text-muted">{item.body}</span>
-                  </span>
-                  <span className="text-[10.5px] whitespace-nowrap text-muted">{item.time}</span>
+              {customerMessagesPreview.map((item) => (
+                <li className="flex items-start gap-3" key={item.name}>
+                  <Avatar alt={item.name} size={36} src={item.avatar} ring={false} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[12.5px] font-bold">{item.role} – {item.name}</p>
+                    <p className="truncate text-[11.5px] text-muted">{item.preview}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[10.5px] text-muted">{item.time}</p>
+                    {item.unread > 0 && (
+                      <span className="mt-1 inline-grid h-5 w-5 place-items-center rounded-full bg-ok text-[10px] font-bold text-white">{item.unread}</span>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
+            <Link className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-line text-[12px] font-semibold" href="/messages">
+              <MessageSquare className="h-4 w-4" /> Open inbox
+            </Link>
           </Panel>
-
-          <Panel title="Reviews & Ratings" icon={<Star className="h-4 w-4 text-golddeep" />} action={<span className="text-[11.5px] text-muted">Write a Review →</span>}>
-            <div className="flex items-center gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img alt="Bole Skyline Residence" className="h-14 w-20 rounded-xl object-cover" src={IMG.apartment} />
-              <div className="min-w-0">
-                <p className="text-[12.5px] font-bold">Bole Skyline Residence</p>
-                <p className="text-[11px] text-muted">Your rating:</p>
-                <p className="flex items-center gap-0.5 text-gold">
-                  {Array.from({ length: 5 }).map((_, index) => (
-                    <Star className="h-3.5 w-3.5 fill-gold" key={index} />
-                  ))}
-                  <span className="ml-1 text-[11px] font-bold text-foreground">5.0</span>
-                </p>
-              </div>
-            </div>
-            <p className="mt-2 text-[11.5px] leading-5 text-muted">
-              “Great location, professional agent and smooth process.”
-            </p>
-          </Panel>
-        </aside>
+        </div>
       </div>
 
-      <SettingsPanel className="mt-5" portalName="Customer Account" />
+      <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {modules.slice(4).map(({ label, href, icon: Icon, meta }) => (
+          <Link
+            className="group flex items-center gap-3 rounded-2xl border border-line bg-card p-4 shadow-card transition hover:-translate-y-0.5 hover:border-primary/40"
+            href={href}
+            key={href}
+          >
+            <IconBox><Icon className="h-5 w-5" /></IconBox>
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-[14px] font-bold">{label}</span>
+              <span className="block text-[11.5px] text-muted">{meta}</span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-primary transition group-hover:translate-x-0.5" />
+          </Link>
+        ))}
+      </div>
 
-      <p className="mt-5 text-center text-[11.5px] text-muted">
-        Explore {listings.length}+ verified listings on the{" "}
-        <Link className="font-semibold text-primary underline" href="/mobile">
-          mobile app experience
-        </Link>
-        .
-      </p>
+      <div className="mt-5 grid gap-5 sm:grid-cols-2">
+        <Card className="flex flex-wrap items-center gap-3 p-4">
+          <Bell className="h-5 w-5 shrink-0 text-primary" />
+          <p className="min-w-0 flex-1 text-[12.5px] text-foreground/80">
+            You have <span className="font-bold">8 unread notifications</span>, including 2 viewing confirmations and 1 price change.
+          </p>
+          <Link className="inline-flex h-10 items-center rounded-xl border border-line px-4 text-[12px] font-semibold" href="/customer/notifications">
+            View notifications
+          </Link>
+        </Card>
+        <Card className="flex flex-wrap items-center gap-3 p-4">
+          <Star className="h-5 w-5 shrink-0 text-golddeep" />
+          <p className="min-w-0 flex-1 text-[12.5px] text-foreground/80">
+            Your last review was <span className="font-bold">Bole Skyline Residence · 5.0</span>.
+          </p>
+          <Link className="inline-flex h-10 items-center rounded-xl border border-line px-4 text-[12px] font-semibold" href="/customer/reviews">
+            Reviews &amp; ratings
+          </Link>
+        </Card>
+      </div>
     </PortalShell>
   )
 }
-

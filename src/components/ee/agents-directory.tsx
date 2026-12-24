@@ -13,6 +13,14 @@ const agencyByAgent: Record<string, string> = {
   EthioBuild: "EthioBuild Developments",
 }
 
+const slugByAgent: Record<string, string> = {
+  "Mekdes Tesfaye": "mekdes-tesfaye",
+  "Tsegay M.": "tsegay-mekonnen",
+  "Meron K.": "meron-kebede",
+  "Selam A.": "selam-alemayehu",
+  EthioBuild: "ethiobuild-developments",
+}
+
 const phoneByAgent: Record<string, string> = {
   "Selam A.": "+251 911 234 567",
   "Tsegay M.": "+251 912 345 678",
@@ -180,9 +188,9 @@ export function AgentsDirectory() {
                     </div>
                     <Link
                       className="mt-2 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 text-[12.5px] font-bold text-cream transition hover:bg-deep"
-                      href={`/search?location=${encodeURIComponent(agent.neighborhoods[0] ?? "")}`}
+                      href={slugByAgent[agent.name] ? `/agents/${slugByAgent[agent.name]}` : `/search?location=${encodeURIComponent(agent.neighborhoods[0] ?? "")}`}
                     >
-                      See agent listings <ArrowRight className="h-4 w-4" />
+                      View agent profile <ArrowRight className="h-4 w-4" />
                     </Link>
                   </article>
                 </li>

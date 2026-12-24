@@ -345,7 +345,7 @@ export function InboxView() {
                   <p className="text-[11.5px] text-muted">Talk to agents without sharing your real number.</p>
                 </div>
               </div>
-              <Link className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-semibold text-primary" href="/customer#cotour">
+              <Link className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-semibold text-primary" href="/customer/cotour">
                 Open live co-touring <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </Card>
@@ -357,7 +357,7 @@ export function InboxView() {
                   <p className="text-[11.5px] text-muted">Schedule a guided tour from anywhere in Ethiopia.</p>
                 </div>
               </div>
-              <Link className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-semibold text-primary" href="/customer#viewings">
+              <Link className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-semibold text-primary" href="/customer/viewings">
                 View upcoming viewings <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </Card>

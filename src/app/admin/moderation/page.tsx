@@ -41,10 +41,10 @@ const statusTabs = ["All Listings (1,256)", "Pending Review (24)", "Approved (1,
 const quickLinks = [
   { title: "Customer Dashboard", body: "View users, favorites & activity", href: "/customer", icon: Users },
   { title: "Inquiries & Viewings", body: "Manage requests and schedules", href: "/owner/intelligence", icon: CalendarDays },
-  { title: "Notifications Center", body: "System, user and property alerts", href: "/customer#notifications", icon: Bell, badge: 12 },
-  { title: "Roles & Permissions", body: "Manage access and user roles", href: "/admin#security", icon: ShieldCheck },
-  { title: "Audit Logs", body: "Immutable activity records", href: "/admin#security", icon: Database },
-  { title: "Backups", body: "Automated & manual backups", href: "/admin#security", icon: Sparkles },
+  { title: "Notifications Center", body: "System, user and property alerts", href: "/admin/notifications", icon: Bell, badge: 12 },
+  { title: "Roles & Permissions", body: "Manage access and user roles", href: "/admin/security", icon: ShieldCheck },
+  { title: "Audit Logs", body: "Immutable activity records", href: "/admin/security", icon: Database },
+  { title: "Backups", body: "Automated & manual backups", href: "/admin/security", icon: Sparkles },
 ]
 
 export default function ModerationPage() {

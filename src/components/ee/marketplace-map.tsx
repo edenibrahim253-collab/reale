@@ -99,7 +99,7 @@ export function MarketplaceMap({
     <div className={className}>
       <div
         aria-label="Map of matching properties in Ethiopia"
-        className="absolute inset-0"
+        className="h-full w-full"
         ref={containerRef}
         role="application"
       />
