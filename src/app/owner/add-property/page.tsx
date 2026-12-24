@@ -1,7 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState, type DragEvent } from "react"
 import Link from "next/link"
+import { toast } from "sonner"
 import {
   BadgeCheck,
   Building2,
@@ -59,6 +60,44 @@ export default function AddPropertyPage() {
   const [street, setStreet] = useState("Near Edna Mall, Bole")
   const [features, setFeatures] = useState<string[]>(["Parking", "Elevator", "Security (24/7)"])
   const [status, setStatus] = useState<"idle" | "draft" | "submitted">("idle")
+  const [media, setMedia] = useState<{ name: string; url: string | null; isVideo: boolean }[]>([])
+  const [documentRemoved, setDocumentRemoved] = useState(false)
+  const uploadInputRef = useRef<HTMLInputElement>(null)
+
+  const addFiles = (files: FileList | null) => {
+    if (!files?.length) return
+    const room = 15 - media.length
+    if (room <= 0) {
+      toast.error("Media limit reached", { description: "A listing can hold up to 20 media files." })
+      return
+    }
+    const accepted = Array.from(files).slice(0, room)
+    setMedia((current) => [
+      ...current,
+      ...accepted.map((file) => ({
+        name: file.name,
+        url: file.type.startsWith("image/") ? URL.createObjectURL(file) : null,
+        isVideo: file.type.startsWith("video/"),
+      })),
+    ])
+    if (files.length > room) {
+      toast.error("Some files were skipped", { description: "A listing can hold up to 20 media files." })
+    } else {
+      toast.success(accepted.length === 1 ? "Media added" : `${accepted.length} files added`)
+    }
+  }
+
+  const openPicker = (accept: string) => {
+    const input = uploadInputRef.current
+    if (!input) return
+    input.accept = accept
+    input.click()
+  }
+
+  const onDropMedia = (event: DragEvent<HTMLLabelElement>) => {
+    event.preventDefault()
+    addFiles(event.dataTransfer.files)
+  }
 
   const numericPrice = Number(price.replace(/[^\d]/g, "")) || 0
   const usd = Math.round(numericPrice / 57.3)
@@ -226,11 +265,18 @@ export default function AddPropertyPage() {
           </Panel>
 
           <div className="grid gap-5">
-            <Panel title="Media & Virtual Tour" icon={<Camera className="h-4 w-4 text-primary" />} action={<span className="text-[11.5px] text-muted">5 / 20 files</span>}>
+            <Panel title="Media & Virtual Tour" icon={<Camera className="h-4 w-4 text-primary" />} action={<span className="text-[11.5px] text-muted">{5 + media.length} / 20 files</span>}>
               <div className="grid gap-3 sm:grid-cols-[minmax(0,160px)_minmax(0,1fr)]">
                 <div className="relative overflow-hidden rounded-xl">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img alt="Listing cover" className="h-28 w-full object-cover" src={IMG.interior} />
+                  <img
+                    alt="Listing cover"
+                    className="h-28 w-full object-cover"
+                    onError={(event) => {
+                      event.currentTarget.src = IMG.interior
+                    }}
+                    src={media[0]?.url ?? IMG.interior}
+                  />
                   <span className="absolute left-2 top-2 rounded-md bg-ok px-2 py-0.5 text-[10.5px] font-bold text-white">Cover</span>
                 </div>
                 <div className="grid grid-cols-4 gap-2">
@@ -243,23 +289,75 @@ export default function AddPropertyPage() {
                   <div className="grid h-[54px] place-items-center rounded-lg bg-deep text-[11px] font-bold text-cream">360°</div>
                   <button
                     className="col-span-2 inline-flex h-[54px] items-center justify-center gap-1.5 rounded-lg border border-dashed border-line text-[11.5px] font-semibold text-muted hover:border-primary/40"
+                    onClick={() => openPicker("image/*,.pdf")}
                     type="button"
                   >
                     <FileText className="h-4 w-4" /> Floor plan
                   </button>
                   <button
                     className="col-span-2 inline-flex h-[54px] items-center justify-center gap-1.5 rounded-lg border border-dashed border-line text-[11.5px] font-semibold text-muted hover:border-primary/40"
+                    onClick={() => openPicker("video/*")}
                     type="button"
                   >
                     <Film className="h-4 w-4" /> Video tour
                   </button>
                 </div>
               </div>
-              <label className="mt-3 flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-line bg-surface/60 px-4 py-4 text-center">
+              {media.length > 0 && (
+                <ul aria-label="Uploaded media" className="mt-3 flex flex-wrap gap-2">
+                  {media.map((item, index) => (
+                    <li className="relative h-16 w-24 overflow-hidden rounded-lg bg-deep" key={`${item.name}-${index}`}>
+                      {item.url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          alt={item.name}
+                          className="h-full w-full object-cover"
+                          onError={(event) => {
+                            event.currentTarget.style.visibility = "hidden"
+                          }}
+                          src={item.url}
+                        />
+                      ) : (
+                        <span className="grid h-full place-items-center text-cream">
+                          <Film className="h-4 w-4" />
+                        </span>
+                      )}
+                      <span className="absolute bottom-0 left-0 right-0 truncate bg-deep/80 px-1.5 py-0.5 text-[9.5px] font-semibold text-cream">
+                        {item.name}
+                      </span>
+                      <button
+                        aria-label={`Remove ${item.name}`}
+                        className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-deep/85 text-cream hover:text-danger"
+                        onClick={() => setMedia((current) => current.filter((_, i) => i !== index))}
+                        type="button"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <label
+                className="mt-3 flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-line bg-surface/60 px-4 py-4 text-center"
+                onClick={() => {
+                  if (uploadInputRef.current) uploadInputRef.current.accept = "image/*,video/*"
+                }}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={onDropMedia}
+              >
                 <CloudUpload className="h-5 w-5 text-primary" />
                 <span className="text-[12.5px] font-semibold">Upload Photos &amp; Videos</span>
                 <span className="text-[11px] text-muted">Drag &amp; drop or click — JPG, PNG, MP4 (Max 50 MB)</span>
-                <input accept="image/*,video/*" className="sr-only" multiple type="file" />
+                <input
+                  className="sr-only"
+                  multiple
+                  onChange={(event) => {
+                    addFiles(event.target.files)
+                    event.target.value = ""
+                  }}
+                  ref={uploadInputRef}
+                  type="file"
+                />
               </label>
             </Panel>
 
@@ -344,16 +442,37 @@ export default function AddPropertyPage() {
                 <Pill tone="green">Verified</Pill>
               </li>
             </ul>
-            <div className="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-line bg-surface/60 px-3 py-3">
-              <FileText className="h-5 w-5 shrink-0 text-primary" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[12.5px] font-semibold">Carta_Bole_Apt.pdf</p>
-                <p className="text-[11px] text-muted">2.4 MB · uploaded Dec 22, 2026</p>
-              </div>
-              <button aria-label="Remove document" className="text-muted hover:text-danger" type="button">
-                <Trash2 className="h-4 w-4" />
+            {documentRemoved ? (
+              <button
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-surface/60 px-3 py-3 text-[12px] font-semibold text-primary hover:border-primary/40"
+                onClick={() => {
+                  setDocumentRemoved(false)
+                  toast.success("Document restored to the listing")
+                }}
+                type="button"
+              >
+                <FileText className="h-4 w-4" /> Re-attach Carta_Bole_Apt.pdf
               </button>
-            </div>
+            ) : (
+              <div className="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-line bg-surface/60 px-3 py-3">
+                <FileText className="h-5 w-5 shrink-0 text-primary" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[12.5px] font-semibold">Carta_Bole_Apt.pdf</p>
+                  <p className="text-[11px] text-muted">2.4 MB · uploaded Dec 22, 2026</p>
+                </div>
+                <button
+                  aria-label="Remove document"
+                  className="text-muted hover:text-danger"
+                  onClick={() => {
+                    setDocumentRemoved(true)
+                    toast("Document removed", { description: "Re-attach it any time before you submit." })
+                  }}
+                  type="button"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            )}
           </Panel>
 
           <Panel title="Duplicate Listing Check" icon={<ImageIcon className="h-4 w-4 text-primary" />}>
@@ -373,6 +492,10 @@ export default function AddPropertyPage() {
             <p className="mt-2 text-[11.5px] text-muted">Next confirmation due in 14 days (Jan 6, 2027)</p>
             <button
               className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-line text-[12.5px] font-semibold hover:border-primary/40"
+              onClick={() => {
+                openPicker("image/*")
+                toast("Choose a recent photo", { description: "Proof-of-life photos keep the listing active." })
+              }}
               type="button"
             >
               <Camera className="h-4 w-4" /> Upload Proof (Photo / Visit)
