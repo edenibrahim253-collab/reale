@@ -106,7 +106,7 @@ export default function AgentOperationsPage() {
         <Metric icon={<TrendingUp className="h-5 w-5" />} label="Referral Leads" value="38" hint="+9 this week" />
       </div>
 
-      <nav aria-label="Operations sections" className="no-scrollbar mt-5 flex gap-1.5 overflow-x-auto rounded-2xl border border-line bg-white p-2 shadow-card">
+      <nav aria-label="Operations sections" className="no-scrollbar mt-5 flex gap-1.5 overflow-x-auto rounded-2xl border border-line bg-card p-2 shadow-card">
         {["Overview", "Applications", "Approvals", "Collaboration", "Dispatch & Field", "Leads & CRM", "Referrals", "Availability"].map((tab, index) => (
           <span
             className={`inline-flex h-10 shrink-0 items-center rounded-xl px-3.5 text-[12.5px] font-semibold ${
@@ -232,7 +232,7 @@ export default function AgentOperationsPage() {
                 selected="lead"
                 zoom={13}
               />
-              <span className="absolute bottom-3 left-3 rounded-lg bg-white/95 px-3 py-1.5 text-[11px] font-semibold shadow">
+              <span className="absolute bottom-3 left-3 rounded-lg bg-card/95 px-3 py-1.5 text-[11px] font-semibold shadow">
                 Samuel K. · On-site · 11:05 AM
               </span>
             </div>

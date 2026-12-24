@@ -78,7 +78,7 @@ export default function OwnerFinancePage() {
         </Card>
       </div>
 
-      <nav aria-label="Finance sections" className="no-scrollbar mt-5 flex gap-1.5 overflow-x-auto rounded-2xl border border-line bg-white p-2 shadow-card">
+      <nav aria-label="Finance sections" className="no-scrollbar mt-5 flex gap-1.5 overflow-x-auto rounded-2xl border border-line bg-card p-2 shadow-card">
         {tabs.map((tab, index) => (
           <span
             className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 text-[12.5px] font-semibold ${

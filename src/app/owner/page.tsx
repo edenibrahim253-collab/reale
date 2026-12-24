@@ -86,10 +86,10 @@ const agents = [
 export default function OwnerDashboardPage() {
   return (
     <PortalShell active="Dashboard" portal="owner">
-      <section className="relative mb-5 overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+      <section className="relative mb-5 overflow-hidden rounded-2xl border border-line bg-card shadow-card">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img alt="" className="absolute inset-0 h-full w-full object-cover" src={IMG.hero} />
-        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/92 to-white/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-card via-card/92 to-card/40" />
         <div className="relative flex flex-wrap items-end justify-between gap-4 p-5 lg:p-6">
           <div>
             <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-golddeep">Owner Dashboard</p>

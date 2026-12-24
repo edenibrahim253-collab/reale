@@ -78,7 +78,7 @@ export default function AdminPage() {
           <h1 className="font-display text-[30px] font-extrabold leading-tight">Welcome back, Admin</h1>
           <p className="mt-1 text-[13px] text-muted">EthioEstate Administration &amp; Transaction Control Center</p>
         </div>
-        <div className="flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-2.5 shadow-card">
+        <div className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-2.5 shadow-card">
           <CalendarDays className="h-5 w-5 text-golddeep" />
           <div>
             <p className="text-[12.5px] font-bold">Wed, Dec 23, 2026</p>

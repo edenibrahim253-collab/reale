@@ -5,7 +5,7 @@ export type Tone = "green" | "gold" | "red" | "grey" | "blue" | "dark"
 
 const toneStyles: Record<Tone, string> = {
   green: "bg-oksoft text-ok",
-  gold: "bg-goldsoft text-[#8a6414]",
+  gold: "bg-goldsoft text-golddeep",
   red: "bg-dangersoft text-danger",
   grey: "bg-surface text-muted",
   blue: "bg-infosoft text-info",
@@ -47,7 +47,7 @@ export function Card({
   id?: string
 }) {
   return (
-    <section className={cn("rounded-2xl border border-line bg-white shadow-card", className)} id={id}>
+    <section className={cn("rounded-2xl border border-line bg-card shadow-card", className)} id={id}>
       {children}
     </section>
   )
@@ -150,7 +150,7 @@ export function IconBox({
 }) {
   const styles: Record<string, string> = {
     green: "bg-brandsoft text-primary",
-    gold: "bg-goldsoft text-golddeep",
+  gold: "bg-goldsoft text-goldink",
     red: "bg-dangersoft text-danger",
     grey: "bg-surface text-muted",
     blue: "bg-infosoft text-info",
@@ -179,7 +179,7 @@ export function Metric({
   className?: string
 }) {
   return (
-    <div className={cn("flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-card", className)}>
+    <div className={cn("flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 shadow-card", className)}>
       {icon && <IconBox tone={tone}>{icon}</IconBox>}
       <div className="min-w-0">
         <p className="truncate text-[11px] font-medium text-muted">{label}</p>
@@ -193,7 +193,7 @@ export function Metric({
 export function Progress({
   value,
   tone = "#1f7a4d",
-  track = "#e9ede8",
+  track = "rgb(var(--line))",
   className,
 }: {
   value: number
@@ -220,7 +220,7 @@ export function Donut({
   size = 88,
   stroke = 9,
   color = "#1f7a4d",
-  track = "#e8ede8",
+  track = "rgb(var(--line))",
   children,
   ariaLabel,
 }: {
@@ -243,7 +243,7 @@ export function Donut({
       style={{ width: size, height: size }}
     >
       <svg className="-rotate-90" height={size} width={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} fill="none" r={radius} stroke={track} strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} fill="none" r={radius} style={{ stroke: track }} strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -290,4 +290,4 @@ export function Field({
 }
 
 export const inputClass =
-  "h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-foreground outline-none transition placeholder:text-muted/70 focus:border-primary focus:ring-2 focus:ring-primary/10"
+  "h-10 w-full rounded-lg border border-line bg-card px-3 text-sm text-foreground outline-none transition placeholder:text-muted/70 focus:border-primary focus:ring-2 focus:ring-primary/10"

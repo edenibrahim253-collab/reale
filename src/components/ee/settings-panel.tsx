@@ -66,7 +66,7 @@ export function SettingsPanel({
                     row.on ? "bg-primary" : "bg-line"
                   )}
                 >
-                  <span className={cn("h-4 w-4 rounded-full bg-white", row.on && "ml-auto")} />
+                  <span className={cn("h-4 w-4 rounded-full bg-card", row.on && "ml-auto")} />
                 </span>
                 <span className="sr-only">{row.on ? "Enabled" : "Disabled"}</span>
               </li>

@@ -38,7 +38,7 @@ export default function TenantPortalPage() {
           <Link className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-[13px] font-bold text-cream" href="/mobile/tenant">
             Rental tools <Wrench className="h-4 w-4" />
           </Link>
-          <Link className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-[13px] font-semibold" href="/messages">
+          <Link className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-card px-4 text-[13px] font-semibold" href="/messages">
             <MessageSquare className="h-4 w-4" /> Contact landlord
           </Link>
         </div>

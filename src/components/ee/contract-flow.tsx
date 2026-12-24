@@ -297,7 +297,7 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
           <span className="text-foreground">Complete Contract</span>
         </Link>
         <div className="flex items-center gap-2.5 rounded-xl border border-ok/25 bg-oksoft px-3 py-2">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-white text-ok">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-card text-ok">
             <Lock className="h-4 w-4" />
           </span>
           <span className="leading-tight">
@@ -316,7 +316,7 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
         </p>
       </div>
 
-      <ol className="no-scrollbar flex items-center gap-2 overflow-x-auto rounded-2xl border border-line bg-white px-4 py-3 shadow-card sm:gap-4 sm:px-6">
+      <ol className="no-scrollbar flex items-center gap-2 overflow-x-auto rounded-2xl border border-line bg-card px-4 py-3 shadow-card sm:gap-4 sm:px-6">
         {STEPS.map((label, index) => {
           const number = index + 1
           const done = step > number
@@ -334,7 +334,7 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
                     ? "bg-ok text-white"
                     : active
                       ? "bg-primary text-cream"
-                      : "border border-line bg-white text-muted"
+                      : "border border-line bg-card text-muted"
                 )}
               >
                 {done ? <Check className="h-4 w-4" /> : number}
@@ -417,8 +417,8 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
             ))}
 
             <div className="my-2 flex items-center justify-between gap-3 rounded-lg bg-goldsoft px-2.5 py-2">
-              <dt className="text-[12px] font-bold text-[#8a6414]">Amount to Pay (Now)</dt>
-              <dd className="font-display text-[14.5px] font-extrabold text-[#8a6414]">{etb(contract.amountDueEtb)}</dd>
+              <dt className="text-[12px] font-bold text-goldink">Amount to Pay (Now)</dt>
+              <dd className="font-display text-[14.5px] font-extrabold text-goldink">{etb(contract.amountDueEtb)}</dd>
             </div>
 
             <div className="flex items-start justify-between gap-3 border-b border-line/70 py-2">
@@ -473,7 +473,7 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
               <label className="flex items-start gap-2 text-[11.5px] leading-5 text-foreground/85">
                 <input
                   checked={reviewed}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#14523c]"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
                   onChange={(event) => setReviewed(event.target.checked)}
                   type="checkbox"
                 />
@@ -512,7 +512,7 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
                 aria-selected={sigMode === "drawn"}
                 className={cn(
                   "inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[12px] font-bold transition disabled:opacity-60",
-                  sigMode === "drawn" ? "bg-primary text-cream" : "text-foreground/75 hover:bg-white"
+                  sigMode === "drawn" ? "bg-primary text-cream" : "text-foreground/75 hover:bg-card"
                 )}
                 disabled={signed}
                 onClick={() => setSigMode("drawn")}
@@ -525,7 +525,7 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
                 aria-selected={sigMode === "otp"}
                 className={cn(
                   "inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[12px] font-bold transition disabled:opacity-60",
-                  sigMode === "otp" ? "bg-primary text-cream" : "text-foreground/75 hover:bg-white"
+                  sigMode === "otp" ? "bg-primary text-cream" : "text-foreground/75 hover:bg-card"
                 )}
                 disabled={signed}
                 onClick={() => setSigMode("otp")}
@@ -537,22 +537,22 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
             </div>
 
             {signed && contract.signature ? (
-              <div className="mt-3 rounded-xl border border-line bg-white p-3">
+              <div className="mt-3 rounded-xl border border-line bg-cream p-3 text-deep">
                 {contract.signature.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img alt={`Signature of ${contract.signature.signerName}`} className="h-24 w-full object-contain" src={contract.signature.image} />
                 ) : (
-                  <p className="grid h-24 place-items-center font-serif text-[30px] italic text-foreground">
+                  <p className="grid h-24 place-items-center font-serif text-[30px] italic text-deep">
                     {contract.signature.signerName}
                   </p>
                 )}
-                <p className="mt-1 text-center text-[10.5px] text-muted">
+                <p className="mt-1 text-center text-[10.5px] text-deep/65">
                   Signed {new Date(contract.signature.signedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} ·{" "}
                   {contract.signature.method === "drawn" ? "Drawn signature" : "Phone OTP"}
                 </p>
               </div>
             ) : sigMode === "drawn" ? (
-              <div className="relative mt-3 rounded-xl border border-line bg-white">
+              <div className="relative mt-3 rounded-xl border border-line bg-cream">
                 <canvas
                   aria-label="Draw your signature"
                   className="h-[128px] w-full cursor-crosshair touch-none rounded-xl"
@@ -564,12 +564,12 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
                   role="img"
                 />
                 {!hasInk && (
-                  <span className="pointer-events-none absolute inset-0 grid place-items-center font-serif text-[26px] italic text-muted/45">
+                  <span className="pointer-events-none absolute inset-0 grid place-items-center font-serif text-[26px] italic text-deep/40">
                     Sign here
                   </span>
                 )}
                 <button
-                  className="absolute bottom-2 right-2 inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-[11.5px] font-semibold text-foreground/80 hover:border-primary/40 disabled:opacity-50"
+                  className="absolute bottom-2 right-2 inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 text-[11.5px] font-semibold text-foreground/80 hover:border-primary/40 disabled:opacity-50"
                   disabled={!hasInk || !awaitingSignature}
                   onClick={clearSignature}
                   type="button"
@@ -578,13 +578,13 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
                 </button>
               </div>
             ) : (
-              <div className="mt-3 rounded-xl border border-line bg-white p-3">
+              <div className="mt-3 rounded-xl border border-line bg-card p-3">
                 {otpTicket ? (
                   <div className="space-y-2">
                     <p className="text-[11.5px] text-muted">
                       One-time code sent to <span className="font-bold text-foreground">{otpTicket.phoneMasked}</span>
                     </p>
-                    <div className="rounded-lg border border-dashed border-gold/60 bg-goldsoft px-2.5 py-2 text-[11px] leading-4 text-[#8a6414]">
+                    <div className="rounded-lg border border-dashed border-gold/60 bg-goldsoft px-2.5 py-2 text-[11px] leading-4 text-goldink">
                       Demo delivery — no SMS gateway is connected in this environment. Use code{" "}
                       <span className="font-display text-[13px] font-extrabold tracking-[0.2em]">{otpTicket.demoCode}</span>
                     </div>
@@ -592,7 +592,7 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
                       <span className="mb-1 block text-[11.5px] font-semibold text-foreground">6-digit code</span>
                       <input
                         autoComplete="one-time-code"
-                        className="h-11 w-full rounded-xl border border-line bg-white px-3 text-center font-display text-[18px] font-extrabold tracking-[0.35em] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="h-11 w-full rounded-xl border border-line bg-card px-3 text-center font-display text-[18px] font-extrabold tracking-[0.35em] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
                         inputMode="numeric"
                         maxLength={6}
                         onChange={(event) => setOtpCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
@@ -659,7 +659,7 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
               <span
                 className={cn(
                   "grid h-5 w-5 shrink-0 place-items-center rounded-full",
-                  signed ? "bg-ok text-white" : "border border-line bg-white text-muted"
+                  signed ? "bg-ok text-white" : "border border-line bg-card text-muted"
                 )}
               >
                 {signed ? <Check className="h-3 w-3" /> : <PenLine className="h-3 w-3" />}
@@ -674,7 +674,7 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
               <label className="flex items-start gap-2 text-[11.5px] leading-5 text-foreground/85">
                 <input
                   checked={consent}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#14523c]"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
                   onChange={(event) => setConsent(event.target.checked)}
                   type="checkbox"
                 />
@@ -712,8 +712,8 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
           <div className="px-4">
             <div className="grid grid-cols-2 gap-2">
               <div className="min-w-0 rounded-xl bg-goldsoft px-3 py-2.5">
-                <p className="text-[10.5px] font-semibold text-[#8a6414]">Amount to Pay</p>
-                <p className="font-display text-[17px] font-extrabold leading-tight text-deep">{etb(contract.amountDueEtb)}</p>
+                <p className="text-[10.5px] font-semibold text-goldink">Amount to Pay</p>
+                <p className="font-display text-[17px] font-extrabold leading-tight text-goldink">{etb(contract.amountDueEtb)}</p>
               </div>
               <div className="flex min-w-0 items-center gap-2 rounded-xl border border-line px-2.5 py-2.5">
                 <Clock className="h-4 w-4 shrink-0 text-golddeep" />
@@ -736,7 +736,7 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
                     <label
                       className={cn(
                         "flex cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 transition",
-                        selected ? "border-ok/50 bg-brandsoft" : "border-line bg-white hover:border-primary/30",
+                        selected ? "border-ok/50 bg-brandsoft" : "border-line bg-card hover:border-primary/30",
                         !awaitingPayment && "cursor-not-allowed opacity-70"
                       )}
                       key={item.name}
@@ -808,7 +808,7 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
       </div>
 
       {contract.status === "completed" && contract.payment && (
-        <section className="overflow-hidden rounded-2xl border border-ok/25 bg-gradient-to-r from-oksoft via-oksoft/70 to-white p-4 shadow-card sm:p-5">
+        <section className="overflow-hidden rounded-2xl border border-ok/25 bg-gradient-to-r from-oksoft via-oksoft/70 to-card p-4 shadow-card sm:p-5">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
             <div className="flex min-w-0 flex-1 items-start gap-3">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ok text-white">
@@ -840,7 +840,7 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
             <div className="hidden w-px self-stretch bg-ok/20 lg:block" />
 
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-              <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-line bg-white px-3 py-2.5">
+              <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-line bg-card px-3 py-2.5">
                 <FileText className="h-6 w-6 shrink-0 text-danger" />
                 <div className="min-w-0">
                   <p className="truncate text-[12px] font-bold text-foreground">{contract.id} (Signed)</p>
@@ -871,7 +871,7 @@ export function ContractFlow({ initial }: { initial: ContractView }) {
           <div
             aria-labelledby="contract-auth-title"
             aria-modal="true"
-            className="w-full max-w-md rounded-2xl border border-line bg-white p-5 shadow-lift"
+            className="w-full max-w-md rounded-2xl border border-line bg-card p-5 shadow-lift"
             onClick={(event) => event.stopPropagation()}
             role="dialog"
           >

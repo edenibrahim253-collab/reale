@@ -66,7 +66,7 @@ export default function OwnerIntelligencePage() {
             Property valuation, market insights, rental performance and tenant operations in one place.
           </p>
         </div>
-        <nav aria-label="Intelligence sections" className="flex flex-wrap gap-1.5 rounded-2xl border border-line bg-white p-1.5 shadow-card">
+        <nav aria-label="Intelligence sections" className="flex flex-wrap gap-1.5 rounded-2xl border border-line bg-card p-1.5 shadow-card">
           {[
             ["Overview", "#valuation"],
             ["Valuation", "#valuation"],

@@ -168,7 +168,7 @@ export function InboxView() {
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="inline-flex h-9 items-center gap-2 rounded-xl border border-line bg-white px-3 text-[12px] font-semibold text-foreground">
+        <span className="inline-flex h-9 items-center gap-2 rounded-xl border border-line bg-card px-3 text-[12px] font-semibold text-foreground">
           <Inbox className="h-3.5 w-3.5 text-primary" /> {threads.length} conversations
         </span>
         {usingSample ? (
@@ -185,7 +185,7 @@ export function InboxView() {
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
-        <section aria-label="Conversations" className="rounded-2xl border border-line bg-white shadow-card">
+        <section aria-label="Conversations" className="rounded-2xl border border-line bg-card shadow-card">
           <div className="border-b border-line/70 px-4 py-3">
             <h2 className="font-display text-[15px] font-bold">Inbox</h2>
             <div className="no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto rounded-xl bg-surface p-1" role="tablist" aria-label="Inquiry status">
@@ -194,7 +194,7 @@ export function InboxView() {
                   aria-selected={tab === item}
                   className={cn(
                     "inline-flex h-8 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 text-[11.5px] font-bold transition",
-                    tab === item ? "bg-primary text-cream shadow-pill" : "text-foreground/70 hover:bg-white"
+                    tab === item ? "bg-primary text-cream shadow-pill" : "text-foreground/70 hover:bg-card"
                   )}
                   key={item}
                   onClick={() => setTab(item)}
@@ -202,7 +202,7 @@ export function InboxView() {
                   type="button"
                 >
                   {item}
-                  <span className={cn("rounded-full px-1.5 text-[10px] leading-4", tab === item ? "bg-cream/20" : "bg-white text-muted")}>
+                  <span className={cn("rounded-full px-1.5 text-[10px] leading-4", tab === item ? "bg-cream/20" : "bg-card text-muted")}>
                     {counts[item]}
                   </span>
                 </button>
@@ -277,10 +277,10 @@ export function InboxView() {
                 </div>
               </div>
               <div className="flex gap-2">
-                <span className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-white text-primary">
+                <span className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-card text-primary">
                   <Phone className="h-4 w-4" />
                 </span>
-                <span className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-white text-primary">
+                <span className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-card text-primary">
                   <Video className="h-4 w-4" />
                 </span>
               </div>
@@ -308,7 +308,7 @@ export function InboxView() {
               <label className="sr-only" htmlFor="inbox-reply">Reply to {active.agent.name}</label>
               <div className="flex flex-wrap items-center gap-2">
                 <input
-                  className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3.5 text-[13px] outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                  className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-card px-3.5 text-[13px] outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
                   id="inbox-reply"
                   onChange={(event) => setDraft(event.target.value)}
                   onKeyDown={(event) => {

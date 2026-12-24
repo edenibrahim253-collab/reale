@@ -71,10 +71,10 @@ export default function ModerationPage() {
           <Link className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-[13px] font-bold text-cream" href="/owner/add-property">
             <Plus className="h-4 w-4" /> Add Property
           </Link>
-          <button className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-[13px] font-semibold" type="button">
+          <button className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-card px-4 text-[13px] font-semibold" type="button">
             Bulk Actions <ChevronRight className="h-4 w-4 rotate-90" />
           </button>
-          <button className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-[13px] font-semibold" type="button">
+          <button className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-card px-4 text-[13px] font-semibold" type="button">
             <Download className="h-4 w-4" /> Export
           </button>
         </div>
@@ -106,7 +106,7 @@ export default function ModerationPage() {
           <Card className="mt-4 p-3">
             <div className="flex flex-wrap items-center gap-2">
               {["All Locations", "All Property Types", "All Dates", "All Agents", "Verification"].map((filter) => (
-                <span className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-[12px] font-medium text-foreground/80" key={filter}>
+                <span className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-[12px] font-medium text-foreground/80" key={filter}>
                   {filter}
                   <ChevronRight className="h-3.5 w-3.5 rotate-90 text-muted" />
                 </span>
@@ -230,7 +230,7 @@ export default function ModerationPage() {
             {quickLinks.map(({ title, body, href, icon: Icon, badge }) => (
               <li key={title}>
                 <Link
-                  className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3.5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift"
+                  className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3.5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift"
                   href={href}
                 >
                   <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-goldsoft text-golddeep">

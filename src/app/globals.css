@@ -4,41 +4,92 @@
 
 :root {
   color-scheme: light;
-  --background: #f7f6f2;
-  --cream: #faf8f3;
-  --surface: #f2f4ef;
-  --foreground: #13241d;
-  --muted: #67766f;
-  --line: #e6e9e3;
-  --brand: #14523c;
-  --deep: #0e3b2c;
-  --forest: #0a2f23;
-  --brand-soft: #e7f1ea;
-  --gold: #d6a441;
-  --gold-deep: #b8862b;
-  --gold-soft: #fbf1dd;
-  --ok: #1f7a4d;
-  --ok-soft: #e6f4ec;
-  --warn: #b7791f;
-  --warn-soft: #fdf3df;
-  --danger: #c0392b;
-  --danger-soft: #fdecea;
-  --info: #2f6fb0;
-  --info-soft: #eaf2fb;
+  /* Colors are space-separated RGB channels so Tailwind can apply opacity modifiers. */
+  --background: 247 246 242;
+  --cream: 250 248 243;
+  --surface: 242 244 239;
+  --card: 255 255 255;
+  --foreground: 19 36 29;
+  --secondary: 19 36 29;
+  --muted: 103 118 111;
+  --line: 230 233 227;
+  --border: 230 233 227;
+  --primary: 20 82 60;
+  --brand: 20 82 60;
+  --deep: 14 59 44;
+  --forest: 10 47 35;
+  --brand-soft: 231 241 234;
+  --br-tint: 241 246 241;
+  --accent: 214 164 65;
+  --gold: 214 164 65;
+  --gold-deep: 184 134 43;
+  --gold-ink: 138 100 20;
+  --gold-soft: 251 241 221;
+  --ok: 31 122 77;
+  --ok-soft: 230 244 236;
+  --warn: 183 121 31;
+  --warn-soft: 253 243 223;
+  --danger: 192 57 43;
+  --danger-soft: 253 236 234;
+  --info: 47 111 176;
+  --info-soft: 234 242 251;
+  --shadow-card: 0 1px 2px rgba(16, 38, 29, 0.04), 0 10px 26px -18px rgba(16, 38, 29, 0.22);
+  --shadow-lift: 0 22px 48px -26px rgba(11, 40, 29, 0.5);
+  --shadow-pill: 0 6px 18px -8px rgba(20, 82, 60, 0.45);
   --radius: 0.85rem;
+}
+
+/* Dark theme is scoped to the portals: every portal renders inside .portal-root,
+   and the inline script in the root layout sets data-portal-theme on <html>
+   before first paint so there is no light flash. */
+html[data-portal-theme="dark"] .portal-root {
+  color-scheme: dark;
+  --background: 10 16 14;
+  --surface: 21 33 28;
+  --card: 17 28 24;
+  --foreground: 232 240 235;
+  --secondary: 232 240 235;
+  --muted: 148 165 157;
+  --line: 40 56 49;
+  --border: 40 56 49;
+  --primary: 42 136 100;
+  --brand: 42 136 100;
+  --deep: 10 43 32;
+  --forest: 7 32 24;
+  --brand-soft: 18 50 39;
+  --br-tint: 14 34 27;
+  --gold-deep: 224 180 90;
+  --gold-ink: 231 191 106;
+  --gold-soft: 49 39 18;
+  --ok: 47 148 102;
+  --ok-soft: 15 44 32;
+  --warn: 214 154 61;
+  --warn-soft: 48 38 16;
+  --danger: 217 83 74;
+  --danger-soft: 56 28 24;
+  --info: 90 155 216;
+  --info-soft: 21 40 59;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 28px -18px rgba(0, 0, 0, 0.85);
+  --shadow-lift: 0 24px 52px -24px rgba(0, 0, 0, 0.9);
+  --shadow-pill: 0 8px 20px -8px rgba(0, 0, 0, 0.7);
 }
 
 html {
   scroll-behavior: smooth;
-  background: var(--background);
+  background: rgb(var(--background));
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: rgb(var(--background));
+  color: rgb(var(--foreground));
   font-family: var(--font-inter), var(--font-ethiopic), Inter, "Segoe UI", Arial, sans-serif;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+}
+
+.portal-root {
+  background: rgb(var(--background));
+  color: rgb(var(--foreground));
 }
 
 h1,
@@ -57,6 +108,11 @@ h6,
   color: #172b25;
 }
 
+html[data-portal-theme="dark"] .portal-root ::selection {
+  background: rgb(var(--primary) / 0.45);
+  color: rgb(var(--foreground));
+}
+
 button,
 a,
 input,
@@ -70,7 +126,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid rgb(var(--brand));
   outline-offset: 2px;
 }
 
@@ -91,6 +147,10 @@ textarea:focus-visible {
 .ee-scroll {
   scrollbar-width: thin;
   scrollbar-color: #cfd8d2 transparent;
+}
+
+html[data-portal-theme="dark"] .portal-root .ee-scroll {
+  scrollbar-color: rgb(var(--line)) transparent;
 }
 
 /* Grid children default to min-width: auto, so a carousel, table or tab strip wider
@@ -139,6 +199,29 @@ main .grid > * {
   border-radius: 8px 0 0 !important;
   background: rgb(255 255 255 / 90%) !important;
   font-size: 10px !important;
+}
+
+html[data-portal-theme="dark"] .portal-root .maplibregl-ctrl-group {
+  border-color: rgb(var(--line)) !important;
+  background: rgb(var(--card)) !important;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 45%) !important;
+}
+
+html[data-portal-theme="dark"] .portal-root .maplibregl-ctrl-group button + button {
+  border-top-color: rgb(var(--line)) !important;
+}
+
+html[data-portal-theme="dark"] .portal-root .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(0.9);
+}
+
+html[data-portal-theme="dark"] .portal-root .maplibregl-ctrl-attrib {
+  background: rgb(var(--card) / 90%) !important;
+  color: rgb(var(--muted)) !important;
+}
+
+html[data-portal-theme="dark"] .portal-root .maplibregl-ctrl-attrib a {
+  color: rgb(var(--muted)) !important;
 }
 
 /* thin gold scroll track for the mobile screen collections */

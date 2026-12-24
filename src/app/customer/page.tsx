@@ -156,7 +156,7 @@ export default function CustomerDashboardPage() {
             action={<Link className="text-[12px] font-semibold text-primary" href="/saved">View All →</Link>}
           >
             <div className="relative">
-              <button aria-label="Scroll favorites left" className="absolute -left-2 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-line bg-white shadow-card lg:grid" type="button">
+              <button aria-label="Scroll favorites left" className="absolute -left-2 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-line bg-card shadow-card lg:grid" type="button">
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <ul className="no-scrollbar flex gap-4 overflow-x-auto pb-1">
@@ -166,7 +166,7 @@ export default function CustomerDashboardPage() {
                       <span className="relative block overflow-hidden rounded-xl">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img alt={item.title} className="h-28 w-full object-cover transition group-hover:scale-[1.03]" src={item.image} />
-                        <span className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-white/95 text-danger">
+                        <span className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-card/95 text-danger">
                           <Heart className="h-3.5 w-3.5 fill-danger" />
                         </span>
                       </span>
@@ -177,7 +177,7 @@ export default function CustomerDashboardPage() {
                   </li>
                 ))}
               </ul>
-              <button aria-label="Scroll favorites right" className="absolute -right-2 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-line bg-white shadow-card lg:grid" type="button">
+              <button aria-label="Scroll favorites right" className="absolute -right-2 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-line bg-card shadow-card lg:grid" type="button">
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>

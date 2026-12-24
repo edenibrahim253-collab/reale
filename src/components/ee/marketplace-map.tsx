@@ -3,6 +3,12 @@
 import { useEffect, useRef } from "react"
 import maplibregl, { type Marker } from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
+import { usePortalTheme } from "@/components/ee/portal-theme"
+
+const MAP_STYLES = {
+  light: "https://tiles.openfreemap.org/styles/liberty",
+  dark: "https://tiles.openfreemap.org/styles/dark",
+} as const
 
 export interface MapPin {
   slug: string
@@ -31,12 +37,16 @@ export function MarketplaceMap({
   const markersRef = useRef<{ marker: Marker; element: HTMLButtonElement; slug: string }[]>([])
   const selectRef = useRef(onSelect)
   selectRef.current = onSelect
+  const { theme } = usePortalTheme()
+  const themeRef = useRef(theme)
+  themeRef.current = theme
+  const appliedStyleRef = useRef(theme)
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: "https://tiles.openfreemap.org/styles/liberty",
+      style: MAP_STYLES[themeRef.current],
       center,
       zoom,
       attributionControl: false,
@@ -53,6 +63,13 @@ export function MarketplaceMap({
     // map instance is created once; center/zoom are initial values only
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || appliedStyleRef.current === theme) return
+    appliedStyleRef.current = theme
+    map.setStyle(MAP_STYLES[theme])
+  }, [theme])
 
   useEffect(() => {
     const map = mapRef.current

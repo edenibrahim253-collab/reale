@@ -120,7 +120,7 @@ export default function AddPropertyPage() {
         </div>
       )}
       {status === "draft" && (
-        <div className="mb-5 rounded-2xl border border-line bg-white px-4 py-3 text-[13px] text-foreground/80" role="status">
+        <div className="mb-5 rounded-2xl border border-line bg-card px-4 py-3 text-[13px] text-foreground/80" role="status">
           Draft saved. You can finish the listing whenever you are ready.
         </div>
       )}
@@ -136,7 +136,7 @@ export default function AddPropertyPage() {
                     aria-pressed={listingType === type}
                     className={cn(
                       "inline-flex h-10 items-center gap-2 rounded-xl border px-3.5 text-[12.5px] font-semibold transition",
-                      listingType === type ? "border-primary bg-primary text-cream" : "border-line bg-white text-foreground/75 hover:border-primary/40"
+                      listingType === type ? "border-primary bg-primary text-cream" : "border-line bg-card text-foreground/75 hover:border-primary/40"
                     )}
                     key={type}
                     onClick={() => setListingType(type)}
@@ -383,7 +383,7 @@ export default function AddPropertyPage() {
             <div className="flex items-center justify-between">
               <span className="text-[12.5px] font-semibold">Available for viewing</span>
               <span className="flex h-5 w-9 items-center rounded-full bg-primary px-0.5" aria-hidden="true">
-                <span className="ml-auto h-4 w-4 rounded-full bg-white" />
+                <span className="ml-auto h-4 w-4 rounded-full bg-card" />
               </span>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2">
@@ -400,7 +400,7 @@ export default function AddPropertyPage() {
         </aside>
       </div>
 
-      <div className="sticky bottom-0 z-20 mt-5 flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-line bg-white/95 p-3 shadow-lift backdrop-blur">
+      <div className="sticky bottom-0 z-20 mt-5 flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-line bg-card/95 p-3 shadow-lift backdrop-blur">
         <span className="mr-auto hidden text-[12.5px] text-muted sm:block">
           {etb(numericPrice)} · {category} · {street}, {subcity}
         </span>

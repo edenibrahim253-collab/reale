@@ -35,6 +35,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { Logo } from "@/components/ee/logo"
+import { PortalThemeProvider, ThemeToggle } from "@/components/ee/portal-theme"
 import { Avatar } from "@/components/ee/ui"
 import { cn } from "@/lib/utils"
 
@@ -194,7 +195,8 @@ export function PortalShell({
   const config = portals[portal]
 
   return (
-    <div className="min-h-screen bg-background lg:pl-[264px]">
+    <PortalThemeProvider>
+      <div className="portal-root min-h-screen bg-background lg:pl-[264px]">
       <aside
         aria-label={`${portal} navigation`}
         className={cn(
@@ -305,7 +307,7 @@ export function PortalShell({
         />
       )}
 
-      <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-card/95 backdrop-blur">
         <div className="flex h-16 items-center gap-3 px-4 lg:px-8">
           <button
             aria-label="Open navigation"
@@ -337,6 +339,7 @@ export function PortalShell({
             <span className="hidden h-9 items-center rounded-lg border border-line px-2.5 text-[12px] font-semibold sm:inline-flex">
               ETB
             </span>
+            <ThemeToggle />
             <Link
               aria-label="Notifications"
               className="relative grid h-9 w-9 place-items-center rounded-lg border border-line text-foreground hover:bg-surface"
@@ -356,7 +359,8 @@ export function PortalShell({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1360px] px-4 py-6 lg:px-8">{children}</main>
-    </div>
+        <main className="mx-auto w-full max-w-[1360px] px-4 py-6 lg:px-8">{children}</main>
+      </div>
+    </PortalThemeProvider>
   )
 }

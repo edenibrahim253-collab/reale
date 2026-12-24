@@ -46,6 +46,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${jakarta.variable} ${ethiopic.variable}`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("ee-portal-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.portalTheme=t}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="bg-background font-sans text-foreground antialiased">
         <I18nProvider>
           <MarketplaceProvider>

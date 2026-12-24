@@ -113,7 +113,7 @@ export default function AgencyPage() {
               {plans.map((plan) => (
                 <li
                   className={`relative flex flex-col rounded-2xl border p-3.5 ${
-                    plan.current ? "border-primary bg-brandsoft/60 shadow-card" : "border-line bg-white"
+                    plan.current ? "border-primary bg-brandsoft/60 shadow-card" : "border-line bg-card"
                   }`}
                   key={plan.name}
                 >
