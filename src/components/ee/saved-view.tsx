@@ -209,7 +209,7 @@ export function SavedView() {
             </div>
             <Link
               className="mt-4 inline-flex h-10 w-full items-center justify-center rounded-xl bg-gold text-[12.5px] font-bold text-deep transition hover:bg-[#e2b053]"
-              href="/customer#favorites"
+              href="/customer/favorites"
             >
               Open in dashboard
             </Link>

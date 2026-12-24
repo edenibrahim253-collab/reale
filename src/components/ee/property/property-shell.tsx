@@ -47,7 +47,7 @@ const navItems: NavItem[] = [
     isActive: (pathname) => pathname === "/search" || pathname.startsWith("/properties"),
   },
   { label: "Agents", href: "/agents", icon: Users, isActive: (pathname) => pathname.startsWith("/agents") },
-  { label: "Map View", href: "/search?view=map", icon: MapPin, isActive: () => false },
+  { label: "Map View", href: "/map", icon: MapPin, isActive: () => false },
   { label: "Favorites", href: "/saved", icon: Heart, isActive: (pathname) => pathname.startsWith("/saved") },
   {
     label: "Messages",
@@ -57,9 +57,9 @@ const navItems: NavItem[] = [
     isActive: (pathname) => pathname.startsWith("/messages"),
   },
   { label: "Contracts", href: "/contracts", icon: FileSignature, isActive: (pathname) => pathname.startsWith("/contracts") },
-  { label: "Payments", href: "/customer#transactions", icon: CreditCard, isActive: () => false },
+  { label: "Payments", href: "/customer/transactions", icon: CreditCard, isActive: () => false },
   { label: "Profile", href: "/customer", icon: UserRound, isActive: (pathname) => pathname === "/customer" },
-  { label: "Settings", href: "/customer#settings", icon: Settings, isActive: () => false },
+  { label: "Settings", href: "/customer/settings", icon: Settings, isActive: () => false },
 ]
 
 const cities = ["Addis Ababa", "Adama", "Bishoftu", "Hawassa", "Bahir Dar"]
@@ -317,7 +317,7 @@ export function PropertyShell({ children }: { children: ReactNode }) {
                           <li key={item.title}>
                             <Link
                               className="flex gap-2.5 rounded-xl px-2.5 py-2.5 hover:bg-surface"
-                              href="/customer#notifications"
+                              href="/customer/notifications"
                               onClick={() => setOpenMenu(null)}
                             >
                               <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${toneDot[item.tone]}`} aria-hidden="true" />
@@ -335,7 +335,7 @@ export function PropertyShell({ children }: { children: ReactNode }) {
                       </ul>
                       <Link
                         className="mt-1 flex h-9 items-center justify-center rounded-xl text-[12px] font-bold text-primary hover:bg-brandsoft"
-                        href="/customer#notifications"
+                        href="/customer/notifications"
                         onClick={() => setOpenMenu(null)}
                       >
                         View all notifications
