@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import { apiGet, apiSend } from "@/lib/api"
 import { formatPrice as libFormatPrice } from "@/lib/format"
 import type { User, Property } from "@/lib/data-store"
@@ -164,8 +165,12 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
         setFavorites((current) =>
           exists ? [...current, propertyId] : current.filter((id) => id !== propertyId)
         )
+        toast.error("Couldn't sync your favorites. Please try again.")
       })
     }
+    toast(exists ? "Removed from favorites" : "Saved to favorites", {
+      description: exists ? undefined : "Find it any time under Saved properties.",
+    })
   }
 
   const isFavorite = (propertyId: string) => favorites.includes(propertyId)

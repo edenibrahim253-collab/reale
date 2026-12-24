@@ -5,8 +5,6 @@ import {
   Bell,
   CalendarDays,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   Handshake,
   Heart,
@@ -19,6 +17,7 @@ import {
 } from "lucide-react"
 import { PortalShell } from "@/components/ee/portal-shell"
 import { SettingsPanel } from "@/components/ee/settings-panel"
+import { FavoritesCarousel } from "@/components/ee/favorites-carousel"
 import { Avatar, Card, IconBox, Metric, Panel, Pill } from "@/components/ee/ui"
 import { IMG, etb, listings, notifications } from "@/lib/ee-data"
 
@@ -106,9 +105,9 @@ export default function CustomerDashboardPage() {
                 <Link className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary text-[12.5px] font-bold text-cream" href="/messages">
                   <Video className="h-4 w-4" /> Join Video Tour
                 </Link>
-                <button className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-line text-[12.5px] font-bold" type="button">
+                <Link className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-line text-[12.5px] font-bold" href="/messages">
                   <CalendarDays className="h-4 w-4" /> Reschedule
-                </button>
+                </Link>
               </div>
             </Panel>
 
@@ -155,32 +154,7 @@ export default function CustomerDashboardPage() {
             icon={<Heart className="h-4 w-4 text-danger" />}
             action={<Link className="text-[12px] font-semibold text-primary" href="/saved">View All →</Link>}
           >
-            <div className="relative">
-              <button aria-label="Scroll favorites left" className="absolute -left-2 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-line bg-card shadow-card lg:grid" type="button">
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <ul className="no-scrollbar flex gap-4 overflow-x-auto pb-1">
-                {favorites.map((item) => (
-                  <li className="w-[200px] shrink-0" key={item.slug}>
-                    <Link className="group block" href={`/properties/${item.slug}`}>
-                      <span className="relative block overflow-hidden rounded-xl">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img alt={item.title} className="h-28 w-full object-cover transition group-hover:scale-[1.03]" src={item.image} />
-                        <span className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-card/95 text-danger">
-                          <Heart className="h-3.5 w-3.5 fill-danger" />
-                        </span>
-                      </span>
-                      <span className="mt-2 block text-[12.5px] font-bold text-foreground">{item.title}</span>
-                      <span className="block text-[11px] text-muted">{item.location}</span>
-                      <span className="block text-[12.5px] font-extrabold text-primary">{item.price}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <button aria-label="Scroll favorites right" className="absolute -right-2 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-line bg-card shadow-card lg:grid" type="button">
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
+            <FavoritesCarousel items={favorites} />
           </Panel>
 
           <div className="grid gap-5 lg:grid-cols-2" id="leads">

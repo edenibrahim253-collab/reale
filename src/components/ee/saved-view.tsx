@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import { Bell, Heart, Plus, Search, Trash2 } from "lucide-react"
+import { toast } from "sonner"
 import { ListingCard } from "@/components/ee/listing-card"
 import { Card, Panel, Pill } from "@/components/ee/ui"
 import { useMarketplace } from "@/context/marketplace-context"
@@ -20,6 +21,19 @@ type TabKey = (typeof tabs)[number]["key"]
 export function SavedView() {
   const { favorites, toggleFavorite } = useMarketplace()
   const [tab, setTab] = useState<TabKey>("all")
+  const [alerting, setAlerting] = useState<string[]>(() =>
+    savedSearches.filter((search) => search.active).map((search) => search.name)
+  )
+
+  const toggleSearchAlert = (name: string) => {
+    setAlerting((current) => {
+      const on = current.includes(name)
+      toast(on ? "Alerts paused" : "Alerts on", {
+        description: on ? `${name} won't notify you for now.` : `We'll notify you when ${name} matches.`,
+      })
+      return on ? current.filter((item) => item !== name) : [...current, name]
+    })
+  }
 
   const savedListings = useMemo(
     () => listings.filter((listing) => favorites.includes(listing.slug)),
@@ -139,36 +153,42 @@ export function SavedView() {
         <aside className="space-y-5">
           <Panel
             action={
-              <button className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary" type="button">
+              <Link className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary" href="/search">
                 <Plus className="h-3.5 w-3.5" /> New
-              </button>
+              </Link>
             }
             icon={<Bell className="h-4 w-4 text-primary" />}
             title="Saved Searches"
           >
             <ul className="space-y-3">
-              {savedSearches.map((search) => (
-                <li className="flex items-start gap-3 rounded-xl border border-line bg-surface/50 p-3" key={search.name}>
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brandsoft text-primary">
-                    <Search className="h-3.5 w-3.5" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[12.5px] font-bold text-foreground">{search.name}</p>
-                    <p className="text-[11px] text-muted">{search.meta}</p>
-                    <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-ok">↗ {search.updates}</p>
-                  </div>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "mt-1 flex h-4 w-8 shrink-0 items-center rounded-full px-0.5",
-                      search.active ? "bg-ok" : "bg-line"
-                    )}
-                  >
-                    <span className={cn("h-3 w-3 rounded-full bg-white", search.active && "ml-auto")} />
-                  </span>
-                  <span className="sr-only">{search.active ? "Alerts on" : "Alerts paused"}</span>
-                </li>
-              ))}
+              {savedSearches.map((search) => {
+                const on = alerting.includes(search.name)
+                return (
+                  <li className="flex items-start gap-3 rounded-xl border border-line bg-surface/50 p-3" key={search.name}>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brandsoft text-primary">
+                      <Search className="h-3.5 w-3.5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[12.5px] font-bold text-foreground">{search.name}</p>
+                      <p className="text-[11px] text-muted">{search.meta}</p>
+                      <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-ok">↗ {search.updates}</p>
+                    </div>
+                    <button
+                      aria-checked={on}
+                      aria-label={`Alerts for ${search.name}`}
+                      className={cn(
+                        "mt-1 flex h-4 w-8 shrink-0 items-center rounded-full px-0.5 transition-colors",
+                        on ? "bg-ok" : "bg-line"
+                      )}
+                      onClick={() => toggleSearchAlert(search.name)}
+                      role="switch"
+                      type="button"
+                    >
+                      <span className={cn("h-3 w-3 rounded-full bg-white transition-transform", on && "translate-x-4")} />
+                    </button>
+                  </li>
+                )
+              })}
             </ul>
             <p className="mt-3 rounded-xl bg-goldsoft/70 px-3 py-2.5 text-[11.5px] leading-5 text-golddeep">
               Get notified the moment a listing matches a saved search. Toggle a search off to pause alerts.
