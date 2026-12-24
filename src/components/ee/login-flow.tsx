@@ -1,8 +1,12 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
+import { toast } from "sonner"
 import { ArrowRight, Check, Eye, EyeOff, KeyRound, Lock, ShieldCheck } from "lucide-react"
 import { useMarketplace } from "@/context/marketplace-context"
 import { DEMO_ACCOUNTS } from "@/lib/constants"
@@ -19,42 +23,54 @@ const roleLabels: Record<string, string> = {
   admin: "Administrator",
 }
 
+const loginSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, "Enter your email address.")
+    .regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, "Enter a valid email address."),
+  password: z.string().min(1, "Enter your password."),
+  remember: z.boolean(),
+})
+
+type LoginValues = z.infer<typeof loginSchema>
+
 export function LoginFlow() {
   const { login } = useMarketplace()
   const router = useRouter()
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
-  const [remember, setRemember] = useState(true)
-  const [error, setError] = useState("")
-  const [busy, setBusy] = useState(false)
+  const [serverError, setServerError] = useState("")
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    clearErrors,
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "", remember: true },
+  })
+
+  const email = watch("email")
 
   const fillDemo = (demoEmail: string, demoPassword: string) => {
-    setEmail(demoEmail)
-    setPassword(demoPassword)
-    setError("")
+    setValue("email", demoEmail, { shouldValidate: true })
+    setValue("password", demoPassword, { shouldValidate: true })
+    setServerError("")
+    clearErrors()
   }
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setError("")
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
-      setError("Enter a valid email address.")
-      return
-    }
-    if (!password) {
-      setError("Enter your password.")
-      return
-    }
-
-    setBusy(true)
-    const result = await login(email.trim(), password)
-    setBusy(false)
+  const onSubmit = async (values: LoginValues) => {
+    setServerError("")
+    const result = await login(values.email.trim(), values.password)
     if (!result.ok) {
-      setError(result.error || "Unable to sign in. Check your email and password.")
+      setServerError(result.error || "Unable to sign in. Check your email and password.")
       return
     }
 
+    toast.success("Signed in", { description: "Welcome back to EthioEstate." })
     const requestedPath = new URLSearchParams(window.location.search).get("next")
     const safePath = requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
       ? requestedPath
@@ -69,29 +85,42 @@ export function LoginFlow() {
         Sign in to manage your saved homes, inquiries, contracts and payments.
       </p>
 
-      <form className="mt-6" noValidate onSubmit={handleSubmit}>
-        <label className="block">
-          <span className="mb-1.5 block text-[12px] font-semibold">Email Address <span className="text-danger">*</span></span>
+      <form className="mt-6" noValidate onSubmit={handleSubmit(onSubmit)}>
+        <div>
+          <label className="mb-1.5 block text-[12px] font-semibold" htmlFor="login-email">
+            Email Address <span className="text-danger">*</span>
+          </label>
           <input
+            {...register("email")}
+            aria-describedby={errors.email ? "login-email-error" : undefined}
+            aria-invalid={errors.email ? true : undefined}
             autoComplete="email"
             className={fieldClass}
+            id="login-email"
             inputMode="email"
-            onChange={(event) => setEmail(event.target.value)}
             placeholder="eden@ethioestate.com"
-            value={email}
           />
-        </label>
+          {errors.email && (
+            <p className="mt-1.5 text-[12px] font-medium text-danger" id="login-email-error">
+              {errors.email.message}
+            </p>
+          )}
+        </div>
 
-        <label className="mt-4 block">
-          <span className="mb-1.5 block text-[12px] font-semibold">Password <span className="text-danger">*</span></span>
+        <div className="mt-4">
+          <label className="mb-1.5 block text-[12px] font-semibold" htmlFor="login-password">
+            Password <span className="text-danger">*</span>
+          </label>
           <span className="relative block">
             <input
+              {...register("password")}
+              aria-describedby={errors.password ? "login-password-error" : undefined}
+              aria-invalid={errors.password ? true : undefined}
               autoComplete="current-password"
               className={cn(fieldClass, "pr-10")}
-              onChange={(event) => setPassword(event.target.value)}
+              id="login-password"
               placeholder="••••••••"
               type={showPassword ? "text" : "password"}
-              value={password}
             />
             <button
               aria-label={showPassword ? "Hide password" : "Show password"}
@@ -102,14 +131,19 @@ export function LoginFlow() {
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </span>
-        </label>
+          {errors.password && (
+            <p className="mt-1.5 text-[12px] font-medium text-danger" id="login-password-error">
+              {errors.password.message}
+            </p>
+          )}
+        </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <label className="flex items-center gap-2 text-[12.5px] text-foreground/80">
+          <label className="flex items-center gap-2 text-[12.5px] text-foreground/80" htmlFor="login-remember">
             <input
-              checked={remember}
+              {...register("remember")}
               className="h-4 w-4 rounded border-line accent-[#14523c]"
-              onChange={(event) => setRemember(event.target.checked)}
+              id="login-remember"
               type="checkbox"
             />
             Keep me signed in
@@ -119,18 +153,18 @@ export function LoginFlow() {
           </Link>
         </div>
 
-        {error && (
+        {serverError && (
           <p className="mt-4 rounded-lg bg-dangersoft px-3 py-2 text-[12.5px] font-medium text-danger" role="alert">
-            {error}
+            {serverError}
           </p>
         )}
 
         <button
           className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[14px] font-bold text-cream transition hover:bg-deep disabled:cursor-wait disabled:opacity-60"
-          disabled={busy}
+          disabled={isSubmitting}
           type="submit"
         >
-          {busy ? "Signing in…" : "Sign In"} {!busy && <ArrowRight className="h-4 w-4" />}
+          {isSubmitting ? "Signing in…" : "Sign In"} {!isSubmitting && <ArrowRight className="h-4 w-4" />}
         </button>
 
         <p className="mt-4 text-center text-[12.5px] text-muted">

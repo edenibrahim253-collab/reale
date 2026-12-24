@@ -1,7 +1,11 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState } from "react"
 import Link from "next/link"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
+import { toast } from "sonner"
 import {
   ArrowRight,
   Briefcase,
@@ -26,85 +30,107 @@ const roles = [
   { key: "developer", label: "Developer", desc: "Manage projects and units", icon: Building2, apiRole: "developer" as const },
 ]
 
+const roleKeys = roles.map((item) => item.key) as [string, ...string[]]
+
 const steps = ["Account Type", "Your Details", "Verification (MFA)", "Complete"]
 
 const fieldClass =
   "h-11 w-full rounded-xl border border-line bg-white px-3.5 text-[13.5px] text-foreground outline-none transition placeholder:text-muted/70 focus:border-primary focus:ring-2 focus:ring-primary/10"
 
+const registerSchema = z
+  .object({
+    role: z.string().refine((value) => roleKeys.includes(value), "Choose the account type you want to create."),
+    fullName: z
+      .string()
+      .trim()
+      .refine((value) => value.split(/\s+/).filter(Boolean).length >= 2, "Enter your first and last name."),
+    email: z
+      .string()
+      .trim()
+      .regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, "Enter a valid email address."),
+    phone: z.string().trim().min(7, "Enter a valid phone number."),
+    language: z.string().min(1, "Choose your account language."),
+    password: z.string().min(6, "Password must be at least 6 characters."),
+    confirm: z.string().min(1, "Confirm your password."),
+    terms: z.boolean().refine((value) => value, "Please accept the Terms of Service and Privacy Policy."),
+  })
+  .refine((values) => values.password === values.confirm, {
+    message: "Passwords do not match.",
+    path: ["confirm"],
+  })
+
+type RegisterValues = z.infer<typeof registerSchema>
+
+const otpSchema = z.object({
+  code: z.string().regex(/^\d{6}$/, "Enter the 6-digit code sent to your phone."),
+})
+
+type OtpValues = z.infer<typeof otpSchema>
+
 export function RegisterFlow() {
   const { register } = useMarketplace()
-  const [role, setRole] = useState<string>("")
   const [registered, setRegistered] = useState(false)
   const [mfaDone, setMfaDone] = useState(false)
-  const [fullName, setFullName] = useState("")
-  const [email, setEmail] = useState("")
-  const [phone, setPhone] = useState("")
-  const [language, setLanguage] = useState("English (EN)")
-  const [password, setPassword] = useState("")
-  const [confirm, setConfirm] = useState("")
   const [showPassword, setShowPassword] = useState(false)
-  const [terms, setTerms] = useState(true)
-  const [code, setCode] = useState("")
-  const [error, setError] = useState("")
-  const [notice, setNotice] = useState("")
-  const [loading, setLoading] = useState(false)
+  const [serverError, setServerError] = useState("")
 
+  const {
+    register: field,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      role: "",
+      fullName: "",
+      email: "",
+      phone: "",
+      language: "English (EN)",
+      password: "",
+      confirm: "",
+      terms: true,
+    },
+  })
+
+  const role = watch("role")
+  const phone = watch("phone")
   const selectedRole = roles.find((item) => item.key === role)
   const step = mfaDone ? 4 : registered ? 3 : role ? 2 : 1
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    setError("")
-    if (!selectedRole) {
-      setError("Choose the account type you want to create.")
+  const otpForm = useForm<OtpValues>({
+    resolver: zodResolver(otpSchema),
+    defaultValues: { code: "" },
+  })
+
+  const submit = async (values: RegisterValues) => {
+    setServerError("")
+    const apiRole = selectedRole?.apiRole
+    if (!apiRole) {
+      setServerError("Choose the account type you want to create.")
       return
     }
-    const [firstName, ...rest] = fullName.trim().split(/\s+/)
-    const lastName = rest.join(" ")
-    if (!firstName || !lastName) {
-      setError("Enter your first and last name.")
-      return
-    }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      setError("Enter a valid email address.")
-      return
-    }
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.")
-      return
-    }
-    if (password !== confirm) {
-      setError("Passwords do not match.")
-      return
-    }
-    if (!terms) {
-      setError("Please accept the Terms of Service and Privacy Policy.")
-      return
-    }
-    setLoading(true)
+    const [firstName, ...rest] = values.fullName.trim().split(/\s+/)
     const result = await register({
       firstName,
-      lastName,
-      email: email.trim(),
-      phone: phone.trim() || undefined,
-      password,
-      role: selectedRole.apiRole,
+      lastName: rest.join(" "),
+      email: values.email.trim(),
+      phone: values.phone.trim() || undefined,
+      password: values.password,
+      role: apiRole,
     })
-    setLoading(false)
     if (!result.ok) {
-      setError(result.error ?? "Unable to create your account.")
+      setServerError(result.error ?? "Unable to create your account.")
       return
     }
+    toast.success("Account created", { description: "Enter the 6-digit code we sent to your phone." })
     setRegistered(true)
   }
 
   const verify = () => {
-    if (!/^\d{6}$/.test(code)) {
-      setError("Enter the 6-digit code sent to your phone.")
-      return
-    }
-    setError("")
     setMfaDone(true)
+    toast.success("Phone verified", { description: "Your EthioEstate account is ready." })
   }
 
   return (
@@ -153,42 +179,51 @@ export function RegisterFlow() {
           </div>
         </div>
       ) : registered ? (
-        <div className="mt-7">
+        <form className="mt-7" noValidate onSubmit={otpForm.handleSubmit(verify)}>
           <h1 className="font-display text-[26px] font-extrabold">Verify your phone number</h1>
           <p className="mt-2 text-[13.5px] leading-6 text-muted">
             We sent a 6-digit code to {phone || "your phone"}. Two-factor authentication protects your listings, offers and
             payouts.
           </p>
-          <label className="mt-5 block">
+          <label className="mt-5 block" htmlFor="register-otp">
             <span className="mb-1.5 block text-[12px] font-semibold">Verification code</span>
             <input
+              aria-describedby={otpForm.formState.errors.code ? "register-otp-error" : undefined}
+              onChange={(event) =>
+                otpForm.setValue("code", event.target.value.replace(/\D/g, "").slice(0, 6), { shouldValidate: true })
+              }
+              value={otpForm.watch("code")}
+              aria-invalid={otpForm.formState.errors.code ? true : undefined}
+              autoComplete="one-time-code"
               className={cn(fieldClass, "text-center text-[18px] font-bold tracking-[0.5em]")}
+              id="register-otp"
               inputMode="numeric"
               maxLength={6}
-              onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
               placeholder="000000"
-              value={code}
             />
           </label>
-          {error && <p role="alert" className="mt-2 text-[12.5px] font-medium text-danger">{error}</p>}
-          {notice && <p className="mt-2 text-[12.5px] font-medium text-ok">{notice}</p>}
+          {otpForm.formState.errors.code && (
+            <p className="mt-2 text-[12.5px] font-medium text-danger" id="register-otp-error" role="alert">
+              {otpForm.formState.errors.code.message}
+            </p>
+          )}
           <button
-            className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[14px] font-bold text-cream transition hover:bg-deep"
-            onClick={verify}
-            type="button"
+            className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[14px] font-bold text-cream transition hover:bg-deep disabled:opacity-60"
+            disabled={otpForm.formState.isSubmitting}
+            type="submit"
           >
             <ShieldCheck className="h-4 w-4" /> Verify &amp; continue
           </button>
           <button
             className="mt-3 w-full text-center text-[12.5px] font-semibold text-primary hover:underline"
-            onClick={() => setNotice("A new 6-digit code has been sent.")}
+            onClick={() => toast.success("A new 6-digit code has been sent.")}
             type="button"
           >
             Resend code
           </button>
-        </div>
+        </form>
       ) : (
-        <form className="mt-6" noValidate onSubmit={submit}>
+        <form className="mt-6" noValidate onSubmit={handleSubmit(submit)}>
           <h1 className="font-display text-[28px] font-extrabold leading-tight">Get Started with EthioEstate</h1>
           <p className="mt-1.5 text-[13.5px] text-muted">Create an account in minutes and start your real estate journey.</p>
 
@@ -207,7 +242,7 @@ export function RegisterFlow() {
                         : "border-line bg-white hover:border-primary/40"
                     )}
                     key={key}
-                    onClick={() => setRole(key)}
+                    onClick={() => setValue("role", key, { shouldValidate: true })}
                     type="button"
                   >
                     {active && (
@@ -222,37 +257,76 @@ export function RegisterFlow() {
                 )
               })}
             </div>
+            {errors.role && <p className="mt-2 text-[12px] font-medium text-danger">{errors.role.message}</p>}
           </fieldset>
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <label className="block">
-              <span className="mb-1.5 block text-[12px] font-semibold">Full Name <span className="text-danger">*</span></span>
-              <input className={fieldClass} onChange={(event) => setFullName(event.target.value)} placeholder="Eden Ibrahim" value={fullName} />
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-[12px] font-semibold">Email Address <span className="text-danger">*</span></span>
-              <input className={fieldClass} inputMode="email" onChange={(event) => setEmail(event.target.value)} placeholder="eden@ethioestate.com" value={email} />
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-[12px] font-semibold">Phone Number <span className="text-danger">*</span></span>
-              <input className={fieldClass} inputMode="tel" onChange={(event) => setPhone(event.target.value)} placeholder="+251 910 123 456" value={phone} />
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-[12px] font-semibold">Account Language <span className="text-danger">*</span></span>
-              <select className={fieldClass} onChange={(event) => setLanguage(event.target.value)} value={language}>
+            <div>
+              <label className="mb-1.5 block text-[12px] font-semibold text-foreground" htmlFor="register-name">
+                Full Name <span className="text-danger">*</span>
+              </label>
+              <input
+                {...field("fullName")}
+                aria-invalid={errors.fullName ? true : undefined}
+                autoComplete="name"
+                className={fieldClass}
+                id="register-name"
+                placeholder="Eden Ibrahim"
+              />
+              {errors.fullName && <p className="mt-1.5 text-[12px] font-medium text-danger">{errors.fullName.message}</p>}
+            </div>
+            <div>
+              <label className="mb-1.5 block text-[12px] font-semibold text-foreground" htmlFor="register-email">
+                Email Address <span className="text-danger">*</span>
+              </label>
+              <input
+                {...field("email")}
+                aria-invalid={errors.email ? true : undefined}
+                autoComplete="email"
+                className={fieldClass}
+                id="register-email"
+                inputMode="email"
+                placeholder="eden@ethioestate.com"
+              />
+              {errors.email && <p className="mt-1.5 text-[12px] font-medium text-danger">{errors.email.message}</p>}
+            </div>
+            <div>
+              <label className="mb-1.5 block text-[12px] font-semibold text-foreground" htmlFor="register-phone">
+                Phone Number <span className="text-danger">*</span>
+              </label>
+              <input
+                {...field("phone")}
+                aria-invalid={errors.phone ? true : undefined}
+                autoComplete="tel"
+                className={fieldClass}
+                id="register-phone"
+                inputMode="tel"
+                placeholder="+251 910 123 456"
+              />
+              {errors.phone && <p className="mt-1.5 text-[12px] font-medium text-danger">{errors.phone.message}</p>}
+            </div>
+            <div>
+              <label className="mb-1.5 block text-[12px] font-semibold text-foreground" htmlFor="register-language">
+                Account Language <span className="text-danger">*</span>
+              </label>
+              <select {...field("language")} className={fieldClass} id="register-language">
                 <option>English (EN)</option>
                 <option>አማርኛ (Amharic)</option>
               </select>
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-[12px] font-semibold">Password <span className="text-danger">*</span></span>
+            </div>
+            <div>
+              <label className="mb-1.5 block text-[12px] font-semibold text-foreground" htmlFor="register-password">
+                Password <span className="text-danger">*</span>
+              </label>
               <span className="relative block">
                 <input
+                  {...field("password")}
+                  aria-invalid={errors.password ? true : undefined}
+                  autoComplete="new-password"
                   className={cn(fieldClass, "pr-10")}
-                  onChange={(event) => setPassword(event.target.value)}
+                  id="register-password"
                   placeholder="••••••••"
                   type={showPassword ? "text" : "password"}
-                  value={password}
                 />
                 <button
                   aria-label={showPassword ? "Hide password" : "Show password"}
@@ -263,24 +337,30 @@ export function RegisterFlow() {
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </span>
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-[12px] font-semibold">Confirm Password <span className="text-danger">*</span></span>
+              {errors.password && <p className="mt-1.5 text-[12px] font-medium text-danger">{errors.password.message}</p>}
+            </div>
+            <div>
+              <label className="mb-1.5 block text-[12px] font-semibold text-foreground" htmlFor="register-confirm">
+                Confirm Password <span className="text-danger">*</span>
+              </label>
               <input
+                {...field("confirm")}
+                aria-invalid={errors.confirm ? true : undefined}
+                autoComplete="new-password"
                 className={fieldClass}
-                onChange={(event) => setConfirm(event.target.value)}
+                id="register-confirm"
                 placeholder="••••••••"
                 type={showPassword ? "text" : "password"}
-                value={confirm}
               />
-            </label>
+              {errors.confirm && <p className="mt-1.5 text-[12px] font-medium text-danger">{errors.confirm.message}</p>}
+            </div>
           </div>
 
-          <label className="mt-4 flex items-start gap-2.5 text-[12.5px] text-foreground/80">
+          <label className="mt-4 flex items-start gap-2.5 text-[12.5px] text-foreground/80" htmlFor="register-terms">
             <input
-              checked={terms}
+              {...field("terms")}
               className="mt-0.5 h-4 w-4 rounded border-line accent-[#14523c]"
-              onChange={(event) => setTerms(event.target.checked)}
+              id="register-terms"
               type="checkbox"
             />
             <span>
@@ -291,20 +371,21 @@ export function RegisterFlow() {
               <Lock className="h-3.5 w-3.5" /> Your data is encrypted and secure
             </span>
           </label>
+          {errors.terms && <p className="mt-1.5 text-[12px] font-medium text-danger">{errors.terms.message}</p>}
 
-          {error && (
+          {serverError && (
             <p className="mt-3 rounded-lg bg-dangersoft px-3 py-2 text-[12.5px] font-medium text-danger" role="alert">
-              {error}
+              {serverError}
             </p>
           )}
 
           <button
             className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[14px] font-bold text-cream transition hover:bg-deep disabled:opacity-60"
-            disabled={loading}
+            disabled={isSubmitting}
             type="submit"
           >
-            {loading ? "Creating your account…" : `Create ${selectedRole ? selectedRole.label : "Account"}`}
-            {!loading && <ArrowRight className="h-4 w-4" />}
+            {isSubmitting ? "Creating your account…" : `Create ${selectedRole ? selectedRole.label : "Account"}`}
+            {!isSubmitting && <ArrowRight className="h-4 w-4" />}
           </button>
           <p className="mt-4 text-center text-[12.5px] text-muted">
             Already have an account?{" "}
