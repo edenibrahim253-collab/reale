@@ -34,7 +34,6 @@ export interface Listing {
   freshness: string
   tag?: string
   offPlan?: boolean
-  tour?: boolean
   agent: { name: string; avatar: string }
   lat: number
   lng: number
@@ -57,7 +56,6 @@ export const listings: Listing[] = [
     verified: true,
     freshness: "Verified · 2 days ago",
     tag: "Featured",
-    tour: true,
     agent: { name: "Mekdes Tesfaye", avatar: IMG.avatarAgent },
     lat: 8.995,
     lng: 38.79,
@@ -77,7 +75,6 @@ export const listings: Listing[] = [
     image: IMG.villa,
     verified: true,
     freshness: "Fresh · 7 days ago",
-    tour: true,
     agent: { name: "Tsegay M.", avatar: IMG.avatarCustomer },
     lat: 9.05,
     lng: 38.85,
@@ -97,7 +94,6 @@ export const listings: Listing[] = [
     image: IMG.townhouse,
     verified: true,
     freshness: "Fresh · 4 days ago",
-    tour: true,
     agent: { name: "Meron K.", avatar: IMG.avatarAgent },
     lat: 9.032,
     lng: 38.82,
