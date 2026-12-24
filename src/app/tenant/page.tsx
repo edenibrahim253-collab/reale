@@ -49,7 +49,7 @@ export default function TenantPortalPage() {
           <div className="flex flex-wrap gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img alt="2 Bedroom Apartment in Bole" className="h-36 w-56 rounded-xl object-cover" src={IMG.townhouse} />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-[240px] flex-1">
               <p className="font-display text-[18px] font-extrabold">2 Bedroom Apartment</p>
               <p className="mt-1 flex items-center gap-1.5 text-[12.5px] text-muted">
                 <MapPin className="h-3.5 w-3.5" /> Bole, Addis Ababa
@@ -125,7 +125,7 @@ export default function TenantPortalPage() {
               <p className="mt-2 text-[12.5px] leading-6 text-foreground/80">
                 Water is leaking from the kitchen sink and needs urgent repair.
               </p>
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
                 <Link className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line px-3 text-[12px] font-semibold" href="/messages">
                   <MessageSquare className="h-3.5 w-3.5" /> Message
                 </Link>

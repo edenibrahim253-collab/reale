@@ -127,7 +127,7 @@ export default function AdminPage() {
         </Panel>
 
         <Panel id="offers" className="scroll-mt-24" title="Recent Offers & Reservations" icon={<Handshake className="h-4 w-4 text-primary" />} action={<span className="text-[11.5px] text-muted">View All →</span>} bodyClassName="p-0">
-          <div className="flex gap-1.5 px-4 pt-3">
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pt-3">
             {["All (10)", "Offers (4)", "Reservations (6)"].map((tab, index) => (
               <span
                 className={`rounded-lg px-2.5 py-1 text-[11.5px] font-semibold ${

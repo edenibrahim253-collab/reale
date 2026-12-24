@@ -303,6 +303,7 @@ export default function OwnerFinancePage() {
         </Panel>
 
         <Panel title="Rental Payment Schedule" icon={<CalendarDays className="h-4 w-4 text-primary" />} action={<span className="text-[11.5px] text-muted">View Full Schedule</span>} bodyClassName="p-0">
+          <div className="overflow-x-auto">
           <table className="w-full text-left text-[12.5px]">
             <thead className="border-b border-line text-[11px] uppercase tracking-wide text-muted">
               <tr>
@@ -325,6 +326,7 @@ export default function OwnerFinancePage() {
               ))}
             </tbody>
           </table>
+          </div>
         </Panel>
 
         <Panel title="Lease Renewal" icon={<RefreshCw className="h-4 w-4 text-primary" />}>

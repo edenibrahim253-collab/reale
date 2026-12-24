@@ -93,6 +93,13 @@ textarea:focus-visible {
   scrollbar-color: #cfd8d2 transparent;
 }
 
+/* Grid children default to min-width: auto, so a carousel, table or tab strip wider
+   than the screen would stretch the whole column. Let tracks shrink to the viewport
+   and keep the overflow inside each component's own scroll container. */
+main .grid > * {
+  min-width: 0;
+}
+
 /* marketplace map styling (maplibre) */
 .property-map-marker {
   max-width: 190px;
