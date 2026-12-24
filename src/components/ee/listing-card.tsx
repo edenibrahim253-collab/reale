@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { Bath, BedDouble, Heart, MapPin, Ruler } from "lucide-react"
+import { Bath, BedDouble, Compass, Heart, MapPin, Ruler } from "lucide-react"
 import { useMarketplace } from "@/context/marketplace-context"
 import { etb, type Listing } from "@/lib/ee-data"
 import { cn } from "@/lib/utils"
@@ -57,6 +57,11 @@ export function ListingCard({ listing, className }: { listing: Listing; classNam
             </span>
           )}
         </div>
+        {listing.tour && (
+          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-md bg-deep/90 px-2 py-0.5 text-[10.5px] font-bold text-cream backdrop-blur">
+            <Compass aria-hidden="true" className="h-3 w-3" /> 360° Tour
+          </span>
+        )}
       </Link>
       <FavoriteButton className="absolute right-3 top-3" slug={listing.slug} />
 

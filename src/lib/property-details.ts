@@ -435,8 +435,162 @@ function defaultDetail(listing: Listing): PropertyDetail {
   }
 }
 
+const ayatNearby: NearbyPlace[] = [
+  { name: "Ayat International School", kind: "school", lat: 9.0412, lng: 38.842 },
+  { name: "Ayat Primary School", kind: "school", lat: 9.0455, lng: 38.8462 },
+  { name: "Ayat Health Center", kind: "hospital", lat: 9.0487, lng: 38.8449 },
+  { name: "Gelan Family Clinic", kind: "hospital", lat: 9.0408, lng: 38.856 },
+  { name: "Ayat Market Center", kind: "shopping", lat: 9.053, lng: 38.8468 },
+  { name: "Ayat Square Shops", kind: "shopping", lat: 9.0476, lng: 38.8424 },
+  { name: "Ayat Bus Terminal", kind: "transport", lat: 9.0491, lng: 38.8475 },
+  { name: "Gelan Transport Hub", kind: "transport", lat: 9.039, lng: 38.852 },
+]
+
+const cmcNearby: NearbyPlace[] = [
+  { name: "CMC Primary School", kind: "school", lat: 9.0285, lng: 38.817 },
+  { name: "Caramel Academy", kind: "school", lat: 9.035, lng: 38.8245 },
+  { name: "CMC Addis Healthcare", kind: "hospital", lat: 9.0305, lng: 38.8225 },
+  { name: "Bethel Teaching Hospital", kind: "hospital", lat: 9.0268, lng: 38.8198 },
+  { name: "CMC Market Mall", kind: "shopping", lat: 9.0335, lng: 38.818 },
+  { name: "Total CMC Shopping Center", kind: "shopping", lat: 9.028, lng: 38.824 },
+  { name: "CMC Bus Station", kind: "transport", lat: 9.0315, lng: 38.8235 },
+  { name: "CMC Internal Road Taxi Stand", kind: "transport", lat: 9.0298, lng: 38.8192 },
+]
+
+function ayatVillaDetail(listing: Listing): PropertyDetail {
+  const base = defaultDetail(listing)
+  return {
+    ...base,
+    description:
+      "Set behind a private gate in Ayat, this four-bedroom villa pairs a double-height living hall with a chef's kitchen, a formal dining room and a landscaped garden terrace. The upper floor holds a master suite with a balcony, walk-in wardrobe and rain shower, plus three further bedrooms. Polished marble, warm oak millwork and stone cladding run throughout. Solar water heating, a 60 kVA backup generator, 24/7 guard service and parking for three cars complete the compound.",
+    floor: "Ground + 1",
+    yearBuilt: 2021,
+    condition: "Excellent",
+    lastVerifiedAt: "December 19, 2026",
+    cartaVerified: true,
+    cartaId: "CARTA-AA-25104",
+    rating: 4.9,
+    reviewCount: 68,
+    panoramas: [
+      {
+        id: "living",
+        label: "Living Hall",
+        image: "/properties/ayat-villa/panorama-living.webp",
+        hotspots: [
+          { id: "living-to-kitchen", yaw: -32, pitch: -8, target: "kitchen", label: "Kitchen" },
+          { id: "living-to-garden", yaw: 0, pitch: -6, target: "garden", label: "Garden Terrace" },
+          { id: "living-to-master", yaw: 32, pitch: -8, target: "master", label: "Master Suite" },
+        ],
+      },
+      {
+        id: "kitchen",
+        label: "Kitchen",
+        image: "/properties/ayat-villa/panorama-kitchen.webp",
+        hotspots: [{ id: "kitchen-to-living", yaw: 40, pitch: -8, target: "living", label: "Living Hall" }],
+      },
+      {
+        id: "master",
+        label: "Master Suite",
+        image: "/properties/ayat-villa/panorama-master.webp",
+        hotspots: [{ id: "master-to-living", yaw: -40, pitch: -8, target: "living", label: "Living Hall" }],
+      },
+      {
+        id: "garden",
+        label: "Garden Terrace",
+        image: "/properties/ayat-villa/panorama-garden.webp",
+        hotspots: [{ id: "garden-to-living", yaw: 0, pitch: -6, target: "living", label: "Living Hall" }],
+      },
+    ],
+    features: [
+      { key: "bed", label: "4 Bedrooms" },
+      { key: "bath", label: "4 Bathrooms" },
+      { key: "living", label: "2 Living Rooms" },
+      { key: "kitchen", label: "Kitchen" },
+      { key: "balcony", label: "Garden Terrace" },
+      { key: "garden", label: "Private Garden" },
+      { key: "parking", label: "Parking for 3" },
+      { key: "furnished", label: "Partly Furnished" },
+    ],
+    amenities: [
+      { key: "security", label: "24/7 Guard Service" },
+      { key: "generator", label: "60 kVA Generator" },
+      { key: "water", label: "Solar Water Heater" },
+      { key: "internet", label: "Fiber Internet" },
+      { key: "cctv", label: "CCTV" },
+      { key: "garden", label: "Landscaped Compound" },
+      { key: "parking", label: "Paved Parking" },
+    ],
+    agents: [agentProfile(listing.agent.name, listing.agent.avatar)],
+    nearby: ayatNearby,
+    livingRooms: 2,
+    locationPrivacy: "exact",
+  }
+}
+
+function cmcApartmentDetail(listing: Listing): PropertyDetail {
+  const base = defaultDetail(listing)
+  return {
+    ...base,
+    description:
+      "A bright two-bedroom apartment on the third floor of a well-run block in CMC. The open living and dining room opens through a wide sliding door to a balcony with potted plants and a view across the neighbourhood. The kitchen has sage-green cabinetry and quartz counters, both bedrooms have built-in wardrobes, and the main bedroom has an en-suite. One parking bay, a lift, backup water and 24/7 security are included.",
+    floor: "3rd of 6",
+    yearBuilt: 2023,
+    condition: "Excellent",
+    lastVerifiedAt: "December 21, 2026",
+    cartaVerified: true,
+    cartaId: "CARTA-AA-25231",
+    rating: 4.7,
+    reviewCount: 41,
+    panoramas: [
+      {
+        id: "living",
+        label: "Living & Dining",
+        image: "/properties/cmc-apartment/panorama-living.webp",
+        hotspots: [
+          { id: "living-to-kitchen", yaw: -34, pitch: -8, target: "kitchen", label: "Kitchen" },
+          { id: "living-to-bedroom", yaw: 34, pitch: -8, target: "bedroom", label: "Bedroom" },
+        ],
+      },
+      {
+        id: "kitchen",
+        label: "Kitchen",
+        image: "/properties/cmc-apartment/panorama-kitchen.webp",
+        hotspots: [{ id: "kitchen-to-living", yaw: 38, pitch: -8, target: "living", label: "Living & Dining" }],
+      },
+      {
+        id: "bedroom",
+        label: "Bedroom",
+        image: "/properties/cmc-apartment/panorama-bedroom.webp",
+        hotspots: [{ id: "bedroom-to-living", yaw: -38, pitch: -8, target: "living", label: "Living & Dining" }],
+      },
+    ],
+    features: [
+      { key: "bed", label: "2 Bedrooms" },
+      { key: "bath", label: "2 Bathrooms" },
+      { key: "living", label: "1 Living Room" },
+      { key: "kitchen", label: "Kitchen" },
+      { key: "balcony", label: "Balcony" },
+      { key: "parking", label: "1 Parking Bay" },
+      { key: "elevator", label: "Elevator" },
+    ],
+    amenities: [
+      { key: "security", label: "24/7 Security" },
+      { key: "generator", label: "Backup Generator" },
+      { key: "water", label: "Water Tank" },
+      { key: "internet", label: "Fiber Internet" },
+      { key: "cctv", label: "CCTV" },
+      { key: "furnished", label: "Fitted Wardrobes" },
+    ],
+    agents: [agentProfile(listing.agent.name, listing.agent.avatar)],
+    nearby: cmcNearby,
+    locationPrivacy: "exact",
+  }
+}
+
 export function getPropertyDetail(listing: Listing): PropertyDetail {
   if (listing.slug === "3-bedroom-apartment-bole") return boleDetails
+  if (listing.slug === "luxury-villa-ayat") return ayatVillaDetail(listing)
+  if (listing.slug === "modern-apartment-cmc") return cmcApartmentDetail(listing)
   return defaultDetail(listing)
 }
 
