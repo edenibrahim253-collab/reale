@@ -18,6 +18,7 @@ import {
   Wrench,
 } from "lucide-react"
 import { PortalShell } from "@/components/ee/portal-shell"
+import { SettingsPanel } from "@/components/ee/settings-panel"
 import { YieldComposedChart } from "@/components/ee/charts"
 import { Card, Donut, Metric, Panel, Pill } from "@/components/ee/ui"
 import { IMG, etb, notifications, yieldSeries } from "@/lib/ee-data"
@@ -342,6 +343,8 @@ export default function AdminPage() {
           </Link>
         </Panel>
       </div>
+
+      <SettingsPanel className="mt-5" portalName="Administration" />
     </PortalShell>
   )
 }

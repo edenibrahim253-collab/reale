@@ -18,6 +18,7 @@ import {
   Wallet,
 } from "lucide-react"
 import { PortalShell } from "@/components/ee/portal-shell"
+import { SettingsPanel } from "@/components/ee/settings-panel"
 import { Avatar, Card, IconBox, Metric, Panel, Pill } from "@/components/ee/ui"
 import { IMG, etb, listings, notifications } from "@/lib/ee-data"
 
@@ -311,6 +312,8 @@ export default function CustomerDashboardPage() {
           </Panel>
         </aside>
       </div>
+
+      <SettingsPanel className="mt-5" portalName="Customer Account" />
 
       <p className="mt-5 text-center text-[11.5px] text-muted">
         Explore {listings.length}+ verified listings on the{" "}

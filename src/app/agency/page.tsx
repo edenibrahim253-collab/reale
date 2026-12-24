@@ -18,6 +18,7 @@ import {
   Eye as ViewsIcon,
 } from "lucide-react"
 import { PortalShell } from "@/components/ee/portal-shell"
+import { SettingsPanel } from "@/components/ee/settings-panel"
 import { LeadsChart } from "@/components/ee/charts"
 import { Avatar, Card, Donut, IconBox, Metric, Panel, Pill, Progress } from "@/components/ee/ui"
 import { IMG, etb, leadConversionSeries } from "@/lib/ee-data"
@@ -413,6 +414,8 @@ export default function AgencyPage() {
           </Card>
         </div>
       </div>
+
+      <SettingsPanel className="mt-5" portalName="Agency Account" />
     </PortalShell>
   )
 }

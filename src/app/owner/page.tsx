@@ -19,6 +19,7 @@ import {
   Wrench,
 } from "lucide-react"
 import { PortalShell } from "@/components/ee/portal-shell"
+import { SettingsPanel } from "@/components/ee/settings-panel"
 import { Avatar, Donut, IconBox, Metric, Panel, Pill, Progress } from "@/components/ee/ui"
 import { IMG, etb } from "@/lib/ee-data"
 
@@ -325,6 +326,8 @@ export default function OwnerDashboardPage() {
           ))}
         </ul>
       </Panel>
+
+      <SettingsPanel className="mt-5" portalName="Property Owner" />
     </PortalShell>
   )
 }

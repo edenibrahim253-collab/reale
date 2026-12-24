@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react"
 import { PortalShell } from "@/components/ee/portal-shell"
+import { SettingsPanel } from "@/components/ee/settings-panel"
 import { MarketplaceMap } from "@/components/ee/marketplace-map"
 import { Avatar, Card, IconBox, Metric, Panel, Pill } from "@/components/ee/ui"
 import { IMG } from "@/lib/ee-data"
@@ -189,7 +190,7 @@ export default function AgentOperationsPage() {
         </div>
 
         <div className="space-y-5">
-          <Panel title="Dispatch & Live Operations" icon={<Radio className="h-4 w-4 text-primary" />}>
+          <Panel id="dispatch" className="scroll-mt-24" title="Dispatch & Live Operations" icon={<Radio className="h-4 w-4 text-primary" />}>
             <div className="flex flex-wrap gap-2">
               {["Auto Dispatch", "Manual Dispatch", "Fallback Queue"].map((mode, index) => (
                 <span
@@ -382,6 +383,8 @@ export default function AgentOperationsPage() {
           </Card>
         </div>
       </div>
+
+      <SettingsPanel className="mt-5" portalName="Agent Workspace" />
     </PortalShell>
   )
 }

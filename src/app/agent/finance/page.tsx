@@ -326,6 +326,31 @@ export default function AgentFinancePage() {
             </div>
           </Panel>
 
+          <Panel id="reports" className="scroll-mt-24" title="Reports & Analytics" icon={<Sparkles className="h-4 w-4 text-primary" />} action={<span className="rounded-lg border border-line px-2.5 py-1 text-[11px] font-semibold">Last 30 Days</span>}>
+            <ul className="grid grid-cols-2 gap-2">
+              {[
+                ["Sales Report", "ETB 78.4M", "+12.6%"],
+                ["Rental Income", "ETB 12.6M", "+4.2%"],
+                ["Commissions", "ETB 7.8M", "+9.1%"],
+                ["Lead Performance", "3,946", "+18.2%"],
+              ].map(([label, value, change]) => (
+                <li className="rounded-xl border border-line bg-surface/60 px-3 py-2" key={label}>
+                  <p className="text-[11px] text-muted">{label}</p>
+                  <p className="font-display text-[14px] font-extrabold">{value}</p>
+                  <p className="text-[10.5px] font-semibold text-ok">↗ {change}</p>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <button className="inline-flex h-10 items-center justify-center rounded-xl bg-primary text-[12.5px] font-bold text-cream" type="button">
+                Generate Report →
+              </button>
+              <Link className="inline-flex h-10 items-center justify-center rounded-xl border border-line text-[12.5px] font-semibold" href="/agency#reports">
+                Open full analytics
+              </Link>
+            </div>
+          </Panel>
+
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-1">
             <Panel title="SuperAgent Status" icon={<Star className="h-4 w-4 text-primary" />}>
               <div className="flex items-center gap-3">
