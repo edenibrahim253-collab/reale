@@ -26,6 +26,8 @@ import {
 import type { LucideIcon } from "lucide-react"
 import { ListingForm } from "@/components/dashboard/listing-form"
 import { ProjectsPanel } from "@/components/dashboard/projects-panel"
+import { LeadsPanel } from "@/components/dashboard/leads-panel"
+import { AgentNetworkPanel } from "@/components/dashboard/agent-network-panel"
 import { useTranslation } from "@/i18n-context"
 import { useMarketplace } from "@/context/marketplace-context"
 import { apiGet, apiSend } from "@/lib/api"
@@ -51,6 +53,8 @@ const TAB_LABELS: Record<string, string> = {
   appointments: "tabAppointments",
   kyc: "tabKyc",
   projects: "tabProjects",
+  leads: "tabLeads",
+  network: "tabNetwork",
   audit: "tabAudit",
 }
 
@@ -359,10 +363,10 @@ export function DashboardClient() {
       case "admin":
         return ["overview", "moderation", "kycReview", "inquiries", "audit"]
       case "developer":
-        return ["overview", "listings", "projects", "inquiries", "kyc"]
+        return ["overview", "listings", "projects", "inquiries", "leads", "network", "kyc"]
       case "owner":
       case "agent":
-        return ["overview", "listings", "inquiries", "appointments", "kyc"]
+        return ["overview", "listings", "inquiries", "appointments", "leads", "network", "kyc"]
       default:
         return ["overview", "inquiries", "appointments", "kyc"]
     }
@@ -451,6 +455,16 @@ export function DashboardClient() {
     setShowForm(false)
     setEditing(null)
     loadData()
+  }
+
+  const confirmAvailability = async (property: Property) => {
+    try {
+      await apiSend(`/api/properties/${property.id}/proof-of-life`, "POST", {}, token ?? undefined)
+      toast.success(t("availabilityConfirmed"))
+      loadData()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("saveFailed"))
+    }
   }
 
   const handleDelete = async (property: Property) => {
@@ -886,6 +900,20 @@ export function DashboardClient() {
                           </p>
                         </div>
                       </div>
+                      {property.status === "published" &&
+                        property.proofOfLifeDueAt &&
+                        property.proofOfLifeDueAt < new Date().toISOString() && (
+                          <div className="mx-4 mb-2 flex flex-wrap items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-800">
+                            <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> {t("proofOfLifeDue")}
+                            <button
+                              type="button"
+                              onClick={() => confirmAvailability(property)}
+                              className="ml-auto rounded-full bg-white px-2.5 py-1 font-bold text-amber-800"
+                            >
+                              {t("confirmAvailable")}
+                            </button>
+                          </div>
+                        )}
                       <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
                         <button
                           type="button"
@@ -1068,6 +1096,18 @@ export function DashboardClient() {
         {tab === "projects" && user.role === "developer" && (
           <ProjectsPanel projects={projects} developerName={user.agency || user.name} onChanged={loadData} />
         )}
+
+        {/* -------------------------------- Leads ------------------------------ */}
+        {tab === "leads" && user && (
+          <LeadsPanel
+            user={user}
+            token={token}
+            properties={user.role === "admin" ? allListings : myListings}
+          />
+        )}
+
+        {/* ---------------------------- Agent network -------------------------- */}
+        {tab === "network" && user && <AgentNetworkPanel user={user} token={token} properties={myListings} />}
 
         {/* ------------------------------ Moderation --------------------------- */}
         {tab === "moderation" && (

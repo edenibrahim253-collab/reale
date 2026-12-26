@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     )
   }
 
-  const existing = findUserByEmail(email)
+  const existing = await findUserByEmail(email)
   if (existing) {
     return NextResponse.json(
       { error: "Email already registered" },
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     )
   }
 
-  const record = createUser({
+  const record = await createUser({
     name: `${firstName} ${lastName}`,
     email,
     phone,
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
     role,
   })
 
-  const token = createSession(record.id)
+  const token = await createSession(record.id)
   const response = NextResponse.json(
     {
       success: true,

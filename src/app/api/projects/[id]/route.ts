@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server"
-import { projects, createAudit, userFromRequest } from "@/lib/data-store"
+import { createAudit, deleteProject, getProject, updateProject, userFromRequest } from "@/lib/data-store"
 import { parseProjectInput } from "@/lib/project-input"
 
 export async function GET(
   _request: Request,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params
-  const project = projects.find((item) => item.id === id)
+  const project = await getProject(id)
   if (!project) {
     return NextResponse.json({ error: "Project not found" }, { status: 404 })
   }
@@ -16,15 +16,15 @@ export async function GET(
 
 export async function PATCH(
   request: Request,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params
-  const user = userFromRequest(request)
+  const user = await userFromRequest(request)
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const project = projects.find((item) => item.id === id)
+  const project = await getProject(id)
   if (!project) {
     return NextResponse.json({ error: "Project not found" }, { status: 404 })
   }
@@ -38,34 +38,32 @@ export async function PATCH(
     return NextResponse.json({ error: parsed.error ?? "Invalid project details." }, { status: 400 })
   }
 
-  Object.assign(project, parsed.data)
-  project.unitsAvailable = Math.max(0, project.totalUnits - project.unitsSold)
-  createAudit(user, "project.updated", `${project.name} (${project.id})`)
+  const updated = await updateProject(project.id, parsed.data)
+  await createAudit(user, "project.updated", `${project.name} (${project.id})`)
 
-  return NextResponse.json({ project })
+  return NextResponse.json({ project: updated ?? project })
 }
 
 export async function DELETE(
   request: Request,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params
-  const user = userFromRequest(request)
+  const user = await userFromRequest(request)
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const index = projects.findIndex((item) => item.id === id)
-  if (index === -1) {
+  const project = await getProject(id)
+  if (!project) {
     return NextResponse.json({ error: "Project not found" }, { status: 404 })
   }
-  const project = projects[index]
   if (user.role !== "admin" && project.developerUserId !== user.id) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }
 
-  projects.splice(index, 1)
-  createAudit(user, "project.deleted", `${project.name} (${project.id})`)
+  await deleteProject(project.id)
+  await createAudit(user, "project.deleted", `${project.name} (${project.id})`)
 
   return NextResponse.json({ success: true })
 }

@@ -1,25 +1,29 @@
 import { NextResponse } from "next/server"
-import { kycSubmissions, KycSubmission, createAudit, userFromRequest } from "@/lib/data-store"
+import {
+  createAudit,
+  createKycSubmission,
+  findPendingKycForUser,
+  findUserById,
+  listKycSubmissions,
+  updateUser,
+  userFromRequest,
+  type KycSubmission,
+} from "@/lib/data-store"
 
 const ID_TYPES: KycSubmission["idType"][] = ["national_id", "passport", "resident_id"]
 
 export async function GET(request: Request) {
-  const user = userFromRequest(request)
+  const user = await userFromRequest(request)
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  let result = [...kycSubmissions]
-
-  if (user.role !== "admin") {
-    result = result.filter((s) => s.userId === user.id)
-  }
-
+  const result = user.role === "admin" ? await listKycSubmissions() : await listKycSubmissions({ userId: user.id })
   return NextResponse.json({ submissions: result })
 }
 
 export async function POST(request: Request) {
-  const user = userFromRequest(request)
+  const user = await userFromRequest(request)
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
@@ -42,31 +46,21 @@ export async function POST(request: Request) {
   if (documentUrl.length > 500 || !(documentUrl.startsWith("/") || /^https?:\/\//i.test(documentUrl))) {
     return NextResponse.json({ error: "Provide a valid document link." }, { status: 400 })
   }
-  if (user.kycStatus === "verified") {
+
+  const current = (await findUserById(user.id)) ?? user
+  if (current.kycStatus === "verified") {
     return NextResponse.json({ error: "Your identity is already verified." }, { status: 409 })
   }
-  if (kycSubmissions.some((s) => s.userId === user.id && s.status === "pending")) {
+  if (await findPendingKycForUser(user.id)) {
     return NextResponse.json(
       { error: "You already have a KYC submission awaiting review." },
-      { status: 409 }
+      { status: 409 },
     )
   }
 
-  const submission: KycSubmission = {
-    id: `k-${Date.now()}`,
-    userId: user.id,
-    userName: user.name,
-    userRole: user.role,
-    idType,
-    idNumber,
-    documentUrl,
-    status: "pending",
-    submittedAt: new Date().toISOString(),
-  }
-
-  kycSubmissions.push(submission)
-  user.kycStatus = "pending"
-  createAudit(user, "kyc.submitted", `KYC submitted by ${user.name}`)
+  const submission = await createKycSubmission({ user: current, idType, idNumber, documentUrl })
+  await updateUser(current.id, { kycStatus: "pending" })
+  await createAudit(current, "kyc.submitted", `KYC submitted by ${current.name}`, { submissionId: submission.id })
 
   return NextResponse.json({ submission }, { status: 201 })
 }

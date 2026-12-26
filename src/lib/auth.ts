@@ -4,7 +4,7 @@ import { SESSION_COOKIE, userFromToken, type User, type UserRecord } from "@/lib
 
 export async function getSessionUser(): Promise<UserRecord | undefined> {
   const cookieStore = await cookies()
-  return userFromToken(cookieStore.get(SESSION_COOKIE)?.value)
+  return await userFromToken(cookieStore.get(SESSION_COOKIE)?.value)
 }
 
 export async function requireUser(nextPath: string): Promise<UserRecord> {

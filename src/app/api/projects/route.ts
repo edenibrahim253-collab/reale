@@ -1,13 +1,23 @@
 import { NextResponse } from "next/server"
-import { projects, createAudit, userFromRequest } from "@/lib/data-store"
+import { createAudit, createProject, listProjects, userFromRequest } from "@/lib/data-store"
 import { parseProjectInput } from "@/lib/project-input"
 
+function slugify(value: string, suffix: string) {
+  const base = value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60)
+  return `${base || "project"}-${suffix}`
+}
+
 export async function GET() {
+  const projects = await listProjects()
   return NextResponse.json({ projects })
 }
 
 export async function POST(request: Request) {
-  const user = userFromRequest(request)
+  const user = await userFromRequest(request)
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
@@ -21,16 +31,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error ?? "Invalid project details." }, { status: 400 })
   }
 
-  const project = {
-    id: `pr-${Date.now()}`,
+  const id = `pr-${Date.now().toString(36)}`
+  const project = await createProject({
+    id,
+    slug: slugify(parsed.data.name, id.split("-")[1] ?? "new"),
     developerUserId: user.id,
     ...parsed.data,
-    unitsSold: 0,
-    unitsAvailable: parsed.data.totalUnits,
-    createdAt: new Date().toISOString(),
-  }
-
-  projects.push(project)
-  createAudit(user, "project.created", `${project.name} (${project.id})`)
+  })
+  await createAudit(user, "project.created", `${project.name} (${project.id})`)
   return NextResponse.json({ project }, { status: 201 })
 }

@@ -3,7 +3,7 @@ import { destroySession, tokenFromRequest } from "@/lib/data-store"
 import { clearSessionCookie } from "@/lib/session-cookie"
 
 export async function POST(request: Request) {
-  destroySession(tokenFromRequest(request))
+  await destroySession(tokenFromRequest(request))
   const response = NextResponse.json({ success: true })
   clearSessionCookie(response)
   return response

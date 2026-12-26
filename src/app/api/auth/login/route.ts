@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     )
   }
 
-  const user = findUserByEmail(email)
+  const user = await findUserByEmail(email)
   if (!user || !verifyPassword(password, user.passwordHash)) {
     return NextResponse.json(
       { error: "Invalid email or password" },
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     )
   }
 
-  const token = createSession(user.id)
+  const token = await createSession(user.id)
   const response = NextResponse.json({
     success: true,
     token,
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const user = userFromRequest(request)
+  const user = await userFromRequest(request)
   if (!user) {
     return NextResponse.json({ user: null }, { status: 401 })
   }
