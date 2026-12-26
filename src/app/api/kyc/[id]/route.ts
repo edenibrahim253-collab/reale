@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server"
-import { kycSubmissions, KycSubmission, createAudit, userFromRequest } from "@/lib/data-store"
+import { kycSubmissions, createAudit, findUserById, userFromRequest } from "@/lib/data-store"
+
+const REVIEW_DECISIONS = ["verified", "rejected"] as const
 
 export async function PATCH(
   request: Request,
@@ -10,21 +12,40 @@ export async function PATCH(
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+  if (user.role !== "admin") {
+    return NextResponse.json(
+      { error: "Only moderators can review KYC submissions." },
+      { status: 403 }
+    )
+  }
 
   const submission = kycSubmissions.find((s) => s.id === id)
   if (!submission) {
     return NextResponse.json({ error: "KYC submission not found" }, { status: 404 })
   }
-
-  if (user.role !== "admin" && submission.userId !== user.id) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+  if (submission.status !== "pending") {
+    return NextResponse.json({ error: "This KYC submission has already been reviewed." }, { status: 409 })
   }
 
-  const body = await request.json()
-  submission.status = body.status as KycSubmission["status"]
+  const body = await request.json().catch(() => null)
+  const decision = REVIEW_DECISIONS.includes(body?.status) ? (body.status as (typeof REVIEW_DECISIONS)[number]) : null
+  if (!decision) {
+    return NextResponse.json({ error: "Choose verify or reject." }, { status: 400 })
+  }
+
+  submission.status = decision
   submission.reviewedAt = new Date().toISOString()
-  submission.notes = body.notes ?? submission.notes
-  createAudit(user, `kyc.${body.status}`, `KYC ${body.status} for ${submission.userName}`)
+  if (typeof body.notes === "string" && body.notes.trim()) {
+    submission.notes = body.notes.trim().slice(0, 500)
+  }
+
+  const applicant = findUserById(submission.userId)
+  if (applicant) {
+    applicant.kycStatus = decision
+    applicant.isVerified = decision === "verified"
+  }
+
+  createAudit(user, `kyc.${decision}`, `KYC ${decision} for ${submission.userName}`)
 
   return NextResponse.json({ submission })
 }

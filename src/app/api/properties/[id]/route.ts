@@ -1,8 +1,37 @@
 import { NextResponse } from "next/server"
-import { properties, updateProperty, deleteProperty, userFromRequest } from "@/lib/data-store"
+import { properties, updateProperty, deleteProperty, createAudit, userFromRequest } from "@/lib/data-store"
+import type { Property } from "@/lib/data-store"
+
+const PROPERTY_TYPES: Property["propertyType"][] = ["house", "apartment", "condo", "land", "commercial", "villa"]
+const MODERATION_STATUSES: Property["status"][] = ["published", "pending_review", "rejected", "sold", "rented"]
+const CONTENT_FIELDS = [
+  "title",
+  "description",
+  "purpose",
+  "propertyType",
+  "priceEtb",
+  "priceUsd",
+  "location",
+  "bedrooms",
+  "bathrooms",
+  "areaSqm",
+  "yearBuilt",
+  "images",
+  "amenities",
+  "cartaId",
+] as const
+const MODERATOR_FIELDS = ["status", "featured", "cartaVerified"] as const
+const WRITABLE_FIELDS = new Set<string>([...CONTENT_FIELDS, ...MODERATOR_FIELDS])
+
+function isImageRef(value: unknown): value is string {
+  if (typeof value !== "string") return false
+  const trimmed = value.trim()
+  if (!trimmed || trimmed.length > 500) return false
+  return trimmed.startsWith("/") || /^https?:\/\//i.test(trimmed)
+}
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
@@ -10,7 +39,16 @@ export async function GET(
   if (!property) {
     return NextResponse.json({ error: "Property not found" }, { status: 404 })
   }
-  property.viewsCount += 1
+
+  const user = userFromRequest(request)
+  const canSeeUnpublished =
+    user !== undefined &&
+    (user.role === "admin" || property.ownerId === user.id || property.agent.id === user.id)
+  if (property.status !== "published" && !canSeeUnpublished) {
+    return NextResponse.json({ error: "Property not found" }, { status: 404 })
+  }
+
+  if (property.status === "published") property.viewsCount += 1
   return NextResponse.json({ property })
 }
 
@@ -28,14 +66,197 @@ export async function PATCH(
   if (!property) {
     return NextResponse.json({ error: "Property not found" }, { status: 404 })
   }
-  if (property.ownerId !== user.id && user.role !== "admin") {
+  const isAdmin = user.role === "admin"
+  const managesListing = property.ownerId === user.id || property.agent.id === user.id
+  if (!isAdmin && !managesListing) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }
 
-  const body = await request.json()
-  const updated = updateProperty(id, body)
+  const body = await request.json().catch(() => null)
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid request body" }, { status: 400 })
+  }
+
+  const unknownFields = Object.keys(body).filter((key) => !WRITABLE_FIELDS.has(key))
+  if (unknownFields.length > 0) {
+    return NextResponse.json(
+      { error: `These fields cannot be updated: ${unknownFields.join(", ")}` },
+      { status: 400 }
+    )
+  }
+
+  const patch: Partial<Property> = {}
+
+  if ("title" in body) {
+    const title = typeof body.title === "string" ? body.title.trim() : ""
+    if (!title || title.length > 160) {
+      return NextResponse.json({ error: "Enter a listing title up to 160 characters." }, { status: 400 })
+    }
+    patch.title = title
+  }
+
+  if ("description" in body) {
+    const description = typeof body.description === "string" ? body.description.trim() : ""
+    if (!description || description.length > 5000) {
+      return NextResponse.json({ error: "Enter a description up to 5,000 characters." }, { status: 400 })
+    }
+    patch.description = description
+  }
+
+  if ("purpose" in body) {
+    if (body.purpose !== "sale" && body.purpose !== "rent") {
+      return NextResponse.json({ error: "Choose sale or rent." }, { status: 400 })
+    }
+    patch.purpose = body.purpose
+  }
+
+  if ("propertyType" in body) {
+    if (!PROPERTY_TYPES.includes(body.propertyType)) {
+      return NextResponse.json({ error: "Choose a valid property type." }, { status: 400 })
+    }
+    patch.propertyType = body.propertyType
+  }
+
+  if ("priceEtb" in body) {
+    const priceEtb = Number(body.priceEtb)
+    if (!Number.isFinite(priceEtb) || priceEtb <= 0) {
+      return NextResponse.json({ error: "Enter a valid price in ETB." }, { status: 400 })
+    }
+    patch.priceEtb = priceEtb
+  }
+
+  if ("priceUsd" in body) {
+    const priceUsd = Number(body.priceUsd)
+    if (!Number.isFinite(priceUsd) || priceUsd <= 0) {
+      return NextResponse.json({ error: "Enter a valid price in USD." }, { status: 400 })
+    }
+    patch.priceUsd = priceUsd
+  }
+
+  if ("location" in body) {
+    const location = body.location
+    if (!location || typeof location !== "object") {
+      return NextResponse.json({ error: "Enter a valid location." }, { status: 400 })
+    }
+    const city = typeof location.city === "string" ? location.city.trim() : ""
+    const subcity = typeof location.subcity === "string" ? location.subcity.trim() : ""
+    const neighborhood = typeof location.neighborhood === "string" ? location.neighborhood.trim() : ""
+    const address =
+      typeof location.address === "string" && location.address.trim()
+        ? location.address.trim().slice(0, 200)
+        : undefined
+    if (!city || !subcity || !neighborhood) {
+      return NextResponse.json({ error: "City, sub-city and neighbourhood are required." }, { status: 400 })
+    }
+    patch.location = { city, subcity, neighborhood, address }
+  }
+
+  for (const field of ["bedrooms", "bathrooms"] as const) {
+    if (field in body) {
+      const count = Number(body[field])
+      if (!Number.isInteger(count) || count < 0 || count > 500) {
+        return NextResponse.json({ error: "Enter valid bedroom and bathroom counts." }, { status: 400 })
+      }
+      patch[field] = count
+    }
+  }
+
+  if ("areaSqm" in body) {
+    const areaSqm = Number(body.areaSqm)
+    if (!Number.isFinite(areaSqm) || areaSqm <= 0) {
+      return NextResponse.json({ error: "Enter a valid area in square metres." }, { status: 400 })
+    }
+    patch.areaSqm = areaSqm
+  }
+
+  if ("yearBuilt" in body) {
+    const yearBuilt = Number(body.yearBuilt)
+    if (!Number.isInteger(yearBuilt) || yearBuilt < 1900 || yearBuilt > new Date().getFullYear() + 10) {
+      return NextResponse.json({ error: "Enter a valid year built." }, { status: 400 })
+    }
+    patch.yearBuilt = yearBuilt
+  }
+
+  if ("images" in body) {
+    const images = Array.isArray(body.images) ? body.images.filter(isImageRef).slice(0, 20) : []
+    if (images.length === 0) {
+      return NextResponse.json({ error: "Add at least one listing photo." }, { status: 400 })
+    }
+    patch.images = images
+  }
+
+  if ("amenities" in body) {
+    patch.amenities = Array.isArray(body.amenities)
+      ? body.amenities
+          .filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
+          .map((item: string) => item.trim().slice(0, 60))
+          .slice(0, 40)
+      : []
+  }
+
+  if ("cartaId" in body) {
+    if (typeof body.cartaId !== "string" || !body.cartaId.trim() || body.cartaId.trim().length > 80) {
+      return NextResponse.json({ error: "Enter a valid Carta reference." }, { status: 400 })
+    }
+    patch.cartaId = body.cartaId.trim()
+  }
+
+  if ("status" in body) {
+    if (!isAdmin) {
+      return NextResponse.json({ error: "Only moderators can change listing status." }, { status: 403 })
+    }
+    if (!MODERATION_STATUSES.includes(body.status)) {
+      return NextResponse.json({ error: "Choose a valid listing status." }, { status: 400 })
+    }
+    patch.status = body.status
+  }
+
+  if ("featured" in body) {
+    if (typeof body.featured !== "boolean") {
+      return NextResponse.json({ error: "Featured must be true or false." }, { status: 400 })
+    }
+    if (body.featured !== property.featured) {
+      if (!isAdmin) {
+        return NextResponse.json({ error: "Only moderators can feature a listing." }, { status: 403 })
+      }
+      patch.featured = body.featured
+    }
+  }
+
+  if ("cartaVerified" in body) {
+    if (typeof body.cartaVerified !== "boolean") {
+      return NextResponse.json({ error: "Carta verification must be true or false." }, { status: 400 })
+    }
+    if (body.cartaVerified !== property.cartaVerified) {
+      if (!isAdmin) {
+        return NextResponse.json({ error: "Only moderators can verify a Carta title." }, { status: 403 })
+      }
+      patch.cartaVerified = body.cartaVerified
+    }
+  }
+
+  const hasContentChange = Object.keys(patch).some(
+    (key) => key !== "status" && key !== "featured" && key !== "cartaVerified"
+  )
+  if (!isAdmin && hasContentChange && property.status === "published") {
+    // Edited listings return to the moderation queue before they are public again.
+    patch.status = "pending_review"
+    patch.featured = false
+  }
+
+  const updated = updateProperty(id, patch)
   if (!updated) {
     return NextResponse.json({ error: "Property not found" }, { status: 404 })
+  }
+
+  if (!isAdmin && patch.status === "pending_review") {
+    createAudit(user, "listing.resubmitted", `${updated.title} edited and returned to moderation`)
+  } else if (isAdmin && ("status" in patch || "cartaVerified" in patch || "featured" in patch)) {
+    createAudit(
+      user,
+      "listing.moderated",
+      `${updated.title} → status ${updated.status}, carta ${updated.cartaVerified ? "verified" : "unverified"}, featured ${updated.featured}`
+    )
   }
 
   return NextResponse.json({ property: updated })
@@ -55,7 +276,8 @@ export async function DELETE(
   if (!property) {
     return NextResponse.json({ error: "Property not found" }, { status: 404 })
   }
-  if (property.ownerId !== user.id && user.role !== "admin") {
+  const managesListing = property.ownerId === user.id || property.agent.id === user.id
+  if (!managesListing && user.role !== "admin") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }
 
@@ -63,6 +285,7 @@ export async function DELETE(
   if (!ok) {
     return NextResponse.json({ error: "Property not found" }, { status: 404 })
   }
+  createAudit(user, "listing.deleted", `${property.title} (${property.id}) removed`)
 
   return NextResponse.json({ success: true })
 }

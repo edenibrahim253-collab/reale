@@ -369,7 +369,7 @@ export function DashboardClient() {
   }, [user])
 
   const loadData = useCallback(async () => {
-    if (!token || !user) return
+    if (!user) return
     setDataLoading(true)
     setLoadError(false)
     try {
@@ -377,14 +377,14 @@ export function DashboardClient() {
 
       if (user.role === "owner" || user.role === "agent" || user.role === "developer") {
         requests.push(
-          apiGet<{ properties: Property[] }>("/api/properties?mine=1&limit=200", token).then((data) =>
+          apiGet<{ properties: Property[] }>("/api/properties?mine=1&limit=200", token ?? undefined).then((data) =>
             setMyListings(data.properties)
           )
         )
       }
       if (user.role === "admin") {
         requests.push(
-          apiGet<{ properties: Property[] }>("/api/properties?status=all&limit=200", token).then((data) =>
+          apiGet<{ properties: Property[] }>("/api/properties?status=all&limit=200", token ?? undefined).then((data) =>
             setAllListings(data.properties)
           )
         )
@@ -398,23 +398,23 @@ export function DashboardClient() {
       }
 
       requests.push(
-        apiGet<{ inquiries: Inquiry[] }>("/api/inquiries", token).then((data) => setInquiries(data.inquiries))
+        apiGet<{ inquiries: Inquiry[] }>("/api/inquiries", token ?? undefined).then((data) => setInquiries(data.inquiries))
       )
       requests.push(
-        apiGet<{ appointments: Appointment[] }>("/api/appointments", token).then((data) =>
+        apiGet<{ appointments: Appointment[] }>("/api/appointments", token ?? undefined).then((data) =>
           setAppointments(data.appointments)
         )
       )
       requests.push(
-        apiGet<{ notifications: NotificationItem[] }>("/api/notifications", token).then((data) =>
+        apiGet<{ notifications: NotificationItem[] }>("/api/notifications", token ?? undefined).then((data) =>
           setNotifications(data.notifications)
         )
       )
       requests.push(
-        apiGet<{ submissions: KycSubmission[] }>("/api/kyc", token).then((data) => setKycSubs(data.submissions))
+        apiGet<{ submissions: KycSubmission[] }>("/api/kyc", token ?? undefined).then((data) => setKycSubs(data.submissions))
       )
       if (user.role === "admin") {
-        requests.push(apiGet<{ logs: AuditItem[] }>("/api/audit", token).then((data) => setAuditLogs(data.logs)))
+        requests.push(apiGet<{ logs: AuditItem[] }>("/api/audit", token ?? undefined).then((data) => setAuditLogs(data.logs)))
       }
 
       await Promise.all(requests)
@@ -426,7 +426,7 @@ export function DashboardClient() {
   }, [token, user])
 
   useEffect(() => {
-    if (authReady && token && user) loadData()
+    if (authReady && user) loadData()
   }, [authReady, token, user, loadData])
 
   useEffect(() => {

@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server"
-import { properties, Property, createProperty, userFromToken, findUserById } from "@/lib/data-store"
+import { properties, Property, createProperty, createAudit, userFromRequest } from "@/lib/data-store"
+
+const PROPERTY_TYPES: Property["propertyType"][] = ["house", "apartment", "condo", "land", "commercial", "villa"]
+const MAX_IMAGES = 20
+const MAX_AMENITIES = 40
+const LISTING_ROLES = ["owner", "agent", "developer", "admin"]
 
 interface FilterOptions {
   location?: string
@@ -49,15 +54,21 @@ function parseFilters(request: Request): FilterOptions {
   return f
 }
 
-function tokenUser(request: Request) {
-  const auth = request.headers.get("authorization")
-  const token = auth?.startsWith("Bearer ") ? auth.slice(7) : null
-  return userFromToken(token)
+function normalize(value: string) {
+  return value.trim().toLowerCase().replace(/\s+/g, " ")
+}
+
+function isImageRef(value: unknown): value is string {
+  if (typeof value !== "string") return false
+  const trimmed = value.trim()
+  if (!trimmed || trimmed.length > 500) return false
+  return trimmed.startsWith("/") || /^https?:\/\//i.test(trimmed)
 }
 
 export async function GET(request: Request) {
   const filters = parseFilters(request)
-  const user = tokenUser(request)
+  const user = userFromRequest(request)
+  const isAdmin = user?.role === "admin"
   let result = [...properties]
 
   if (filters.mine) {
@@ -65,6 +76,13 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
     result = result.filter((p) => p.ownerId === user.id)
+  } else if (filters.status === "all" || (filters.status && filters.status !== "published")) {
+    // Unpublished listings stay private to moderators.
+    if (!isAdmin) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+    }
+  } else if (!isAdmin) {
+    result = result.filter((p) => p.status === "published")
   }
 
   if (filters.location) {
@@ -122,53 +140,133 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const user = tokenUser(request)
-  if (!user || (user.role !== "owner" && user.role !== "agent" && user.role !== "developer" && user.role !== "admin")) {
+  const user = userFromRequest(request)
+  if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+  if (!LISTING_ROLES.includes(user.role)) {
+    return NextResponse.json(
+      { error: "Only owners, agents and developers can publish listings." },
+      { status: 403 }
+    )
+  }
 
-  const body = await request.json()
+  const body = await request.json().catch(() => null)
+  if (!body || typeof body !== "object") {
+    return NextResponse.json({ error: "Invalid request body" }, { status: 400 })
+  }
+
+  const title = typeof body.title === "string" ? body.title.trim() : ""
+  const description = typeof body.description === "string" ? body.description.trim() : ""
+  const purpose = body.purpose === "sale" || body.purpose === "rent" ? body.purpose : null
+  const propertyType = PROPERTY_TYPES.includes(body.propertyType)
+    ? (body.propertyType as Property["propertyType"])
+    : null
+  const priceEtb = Number(body.priceEtb)
+  const priceUsd =
+    body.priceUsd === undefined || body.priceUsd === null || body.priceUsd === ""
+      ? undefined
+      : Number(body.priceUsd)
+  const bedrooms = Number(body.bedrooms ?? 0)
+  const bathrooms = Number(body.bathrooms ?? 0)
+  const areaSqm = Number(body.areaSqm)
+  const yearBuilt =
+    body.yearBuilt === undefined || body.yearBuilt === null || body.yearBuilt === ""
+      ? undefined
+      : Number(body.yearBuilt)
+  const location = body.location && typeof body.location === "object" ? body.location : {}
+  const city = typeof location.city === "string" ? location.city.trim() : ""
+  const subcity = typeof location.subcity === "string" ? location.subcity.trim() : ""
+  const neighborhood = typeof location.neighborhood === "string" ? location.neighborhood.trim() : ""
+  const address =
+    typeof location.address === "string" && location.address.trim()
+      ? location.address.trim().slice(0, 200)
+      : undefined
+  const images = Array.isArray(body.images)
+    ? body.images.filter(isImageRef).slice(0, MAX_IMAGES)
+    : []
+  const amenities = Array.isArray(body.amenities)
+    ? body.amenities
+        .filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
+        .map((item: string) => item.trim().slice(0, 60))
+        .slice(0, MAX_AMENITIES)
+    : []
 
   if (
-    !body.title ||
-    !body.description ||
-    !body.purpose ||
-    !body.propertyType ||
-    !body.priceEtb ||
-    !body.location?.city ||
-    !body.location?.subcity ||
-    !body.location?.neighborhood ||
-    body.bedrooms === undefined ||
-    body.bathrooms === undefined ||
-    !body.areaSqm ||
-    !body.images?.length
+    !title ||
+    title.length > 160 ||
+    !description ||
+    description.length > 5000 ||
+    !purpose ||
+    !propertyType ||
+    !city ||
+    !subcity ||
+    !neighborhood
   ) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
   }
+  if (!Number.isFinite(priceEtb) || priceEtb <= 0) {
+    return NextResponse.json({ error: "Enter a valid price in ETB." }, { status: 400 })
+  }
+  if (priceUsd !== undefined && (!Number.isFinite(priceUsd) || priceUsd <= 0)) {
+    return NextResponse.json({ error: "Enter a valid price in USD." }, { status: 400 })
+  }
+  if (!Number.isFinite(areaSqm) || areaSqm <= 0) {
+    return NextResponse.json({ error: "Enter a valid area in square metres." }, { status: 400 })
+  }
+  if (
+    !Number.isInteger(bedrooms) ||
+    bedrooms < 0 ||
+    bedrooms > 500 ||
+    !Number.isInteger(bathrooms) ||
+    bathrooms < 0 ||
+    bathrooms > 500
+  ) {
+    return NextResponse.json({ error: "Enter valid bedroom and bathroom counts." }, { status: 400 })
+  }
+  if (
+    yearBuilt !== undefined &&
+    (!Number.isInteger(yearBuilt) || yearBuilt < 1900 || yearBuilt > new Date().getFullYear() + 10)
+  ) {
+    return NextResponse.json({ error: "Enter a valid year built." }, { status: 400 })
+  }
+  if (images.length === 0) {
+    return NextResponse.json({ error: "Add at least one listing photo." }, { status: 400 })
+  }
+
+  const suspectedDuplicate = properties.find(
+    (p) =>
+      p.status !== "rejected" &&
+      normalize(p.title) === normalize(title) &&
+      normalize(p.location.subcity) === normalize(subcity) &&
+      normalize(p.location.neighborhood) === normalize(neighborhood)
+  )
+  if (suspectedDuplicate) {
+    createAudit(
+      user,
+      "listing.duplicate_suspected",
+      `${title} resembles ${suspectedDuplicate.id}; flagged for moderator review`
+    )
+  }
 
   const newProperty = createProperty({
-    title: body.title,
-    description: body.description,
-    purpose: body.purpose,
-    propertyType: body.propertyType,
+    title,
+    description,
+    purpose,
+    propertyType,
     status: "pending_review",
-    priceEtb: Number(body.priceEtb),
-    priceUsd: body.priceUsd ? Number(body.priceUsd) : undefined,
-    location: {
-      city: body.location.city,
-      subcity: body.location.subcity,
-      neighborhood: body.location.neighborhood,
-      address: body.location.address,
-    },
-    bedrooms: Number(body.bedrooms ?? 0),
-    bathrooms: Number(body.bathrooms ?? 0),
-    areaSqm: Number(body.areaSqm),
-    yearBuilt: body.yearBuilt ? Number(body.yearBuilt) : undefined,
-    images: body.images,
-    amenities: body.amenities ?? [],
+    priceEtb,
+    priceUsd,
+    location: { city, subcity, neighborhood, address },
+    bedrooms,
+    bathrooms,
+    areaSqm,
+    yearBuilt,
+    images,
+    amenities,
     featured: false,
     cartaVerified: false,
-    cartaId: body.cartaId,
+    cartaId: typeof body.cartaId === "string" && body.cartaId.trim() ? body.cartaId.trim().slice(0, 80) : undefined,
     ownerId: user.id,
     agent: {
       id: user.id,
@@ -178,6 +276,8 @@ export async function POST(request: Request) {
       email: user.email,
     },
   })
+
+  createAudit(user, "listing.submitted", `New listing ${newProperty.id}: ${title}`)
 
   return NextResponse.json({ property: newProperty }, { status: 201 })
 }

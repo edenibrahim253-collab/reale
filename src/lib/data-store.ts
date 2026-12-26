@@ -1,3 +1,20 @@
+import { randomBytes } from "node:crypto"
+import { hashPassword } from "@/lib/password"
+
+const globalDataStore = globalThis as typeof globalThis & {
+  __ethioEstateData?: Record<string, unknown[]>
+}
+
+// Development evaluates route handlers in separate bundles, so shared collections live on
+// globalThis rather than module scope; this keeps one store across API routes and reloads.
+function sharedCollection<T>(key: string, seed: T[]): T[] {
+  const store = globalDataStore.__ethioEstateData ?? (globalDataStore.__ethioEstateData = {})
+  const existing = store[key] as T[] | undefined
+  if (existing) return existing
+  store[key] = seed
+  return seed
+}
+
 export interface PropertyLocation {
   city: string
   subcity: string
@@ -110,7 +127,7 @@ export interface User {
 }
 
 export interface UserRecord extends User {
-  password: string
+  passwordHash: string
 }
 
 export interface Notification {
@@ -152,7 +169,11 @@ const img = (id: string) =>
 /*                                    users                                   */
 /* -------------------------------------------------------------------------- */
 
-export const users: UserRecord[] = [
+// scrypt hash of the documented demo password ("demo123"), used by the seeded accounts below.
+const DEMO_PASSWORD_HASH =
+  "scrypt$46e35a5a25e234aead4c054a9dc9f9c7$02d3e5ea090fc90e6e3ff3bedfe0ce4398b6c862eb9e13ad7e47669f516ddf3d4fb9a5aefd6034802a6d1a75801374f1de28df70ae20db681fc3804fe5f26018"
+
+const seedUsers: UserRecord[] = [
   {
     id: "u-buyer",
     name: "Abebe Kebede",
@@ -162,7 +183,7 @@ export const users: UserRecord[] = [
     isVerified: true,
     kycStatus: "verified",
     createdAt: daysAgo(120),
-    password: "demo123",
+    passwordHash: DEMO_PASSWORD_HASH,
   },
   {
     id: "u-owner",
@@ -173,7 +194,7 @@ export const users: UserRecord[] = [
     isVerified: true,
     kycStatus: "verified",
     createdAt: daysAgo(200),
-    password: "demo123",
+    passwordHash: DEMO_PASSWORD_HASH,
   },
   {
     id: "u-agent",
@@ -185,7 +206,7 @@ export const users: UserRecord[] = [
     kycStatus: "verified",
     agency: "Addis Prime Realty",
     createdAt: daysAgo(300),
-    password: "demo123",
+    passwordHash: DEMO_PASSWORD_HASH,
   },
   {
     id: "u-developer",
@@ -197,7 +218,7 @@ export const users: UserRecord[] = [
     kycStatus: "verified",
     agency: "Sheba Developments",
     createdAt: daysAgo(400),
-    password: "demo123",
+    passwordHash: DEMO_PASSWORD_HASH,
   },
   {
     id: "u-admin",
@@ -208,19 +229,30 @@ export const users: UserRecord[] = [
     isVerified: true,
     kycStatus: "verified",
     createdAt: daysAgo(500),
-    password: "demo123",
+    passwordHash: DEMO_PASSWORD_HASH,
   },
 ]
 
-const globalSessionStore = globalThis as typeof globalThis & {
-  __ethioEstateSessions?: Map<string, string>
+export const users: UserRecord[] = sharedCollection("users", seedUsers)
+
+export const SESSION_COOKIE = "ee_session"
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000
+
+interface SessionRecord {
+  userId: string
+  expiresAt: number
 }
 
-export const sessions = globalSessionStore.__ethioEstateSessions ??
-  (globalSessionStore.__ethioEstateSessions = new Map<string, string>())
+const globalSessionStore = globalThis as typeof globalThis & {
+  __ethioEstateSessions?: Map<string, SessionRecord>
+}
+
+export const sessions =
+  globalSessionStore.__ethioEstateSessions ??
+  (globalSessionStore.__ethioEstateSessions = new Map<string, SessionRecord>())
 
 export function publicUser(record: UserRecord): User {
-  const { password: _password, ...rest } = record
+  const { passwordHash: _passwordHash, ...rest } = record
   return rest
 }
 
@@ -234,15 +266,41 @@ export function findUserById(id: string): UserRecord | undefined {
 
 export function userFromToken(token?: string | null): UserRecord | undefined {
   if (!token) return undefined
-  const userId = sessions.get(token)
-  if (!userId) return undefined
-  return findUserById(userId)
+  const session: unknown = sessions.get(token)
+  if (!session || typeof session === "string") {
+    // Sessions issued by earlier builds stored a bare user id; treat them as expired.
+    if (session) sessions.delete(token)
+    return undefined
+  }
+  const record = session as SessionRecord
+  if (record.expiresAt <= Date.now()) {
+    sessions.delete(token)
+    return undefined
+  }
+  return findUserById(record.userId)
+}
+
+export function tokenFromRequest(request: Request): string | null {
+  const authorization = request.headers.get("authorization")
+  if (authorization?.startsWith("Bearer ")) {
+    const bearer = authorization.slice(7).trim()
+    if (bearer) return bearer
+  }
+  const cookieHeader = request.headers.get("cookie")
+  if (!cookieHeader) return null
+  for (const part of cookieHeader.split(";")) {
+    const separator = part.indexOf("=")
+    if (separator === -1) continue
+    if (part.slice(0, separator).trim() === SESSION_COOKIE) {
+      const value = part.slice(separator + 1).trim()
+      return value ? decodeURIComponent(value) : null
+    }
+  }
+  return null
 }
 
 export function userFromRequest(request: Request): UserRecord | undefined {
-  const authorization = request.headers.get("authorization")
-  const token = authorization?.startsWith("Bearer ") ? authorization.slice(7) : null
-  return userFromToken(token)
+  return userFromToken(tokenFromRequest(request))
 }
 
 /* -------------------------------------------------------------------------- */
@@ -257,7 +315,7 @@ const agent = (id: string, name: string, agency: string, phone: string, email: s
   email,
 })
 
-export const properties: Property[] = [
+const seedProperties: Property[] = [
   {
     id: "p-1",
     title: "Luxury 4-Bedroom Villa with Garden",
@@ -517,11 +575,13 @@ export const properties: Property[] = [
   },
 ]
 
+export const properties: Property[] = sharedCollection("properties", seedProperties)
+
 /* -------------------------------------------------------------------------- */
 /*                                  projects                                  */
 /* -------------------------------------------------------------------------- */
 
-export const projects: DeveloperProject[] = [
+const seedProjects: DeveloperProject[] = [
   {
     id: "pr-1",
     developerUserId: "u-developer",
@@ -572,11 +632,13 @@ export const projects: DeveloperProject[] = [
   },
 ]
 
+export const projects: DeveloperProject[] = sharedCollection("projects", seedProjects)
+
 /* -------------------------------------------------------------------------- */
 /*                              leads + activity                              */
 /* -------------------------------------------------------------------------- */
 
-export const inquiries: Inquiry[] = [
+const seedInquiries: Inquiry[] = [
   {
     id: "i-1",
     propertyId: "p-1",
@@ -603,7 +665,9 @@ export const inquiries: Inquiry[] = [
   },
 ]
 
-export const appointments: Appointment[] = [
+export const inquiries: Inquiry[] = sharedCollection("inquiries", seedInquiries)
+
+const seedAppointments: Appointment[] = [
   {
     id: "a-1",
     propertyId: "p-1",
@@ -620,7 +684,9 @@ export const appointments: Appointment[] = [
   },
 ]
 
-export const notifications: Notification[] = [
+export const appointments: Appointment[] = sharedCollection("appointments", seedAppointments)
+
+const seedNotifications: Notification[] = [
   {
     id: "n-1",
     userId: "u-owner",
@@ -659,7 +725,9 @@ export const notifications: Notification[] = [
   },
 ]
 
-export const kycSubmissions: KycSubmission[] = [
+export const notifications: Notification[] = sharedCollection("notifications", seedNotifications)
+
+const seedKycSubmissions: KycSubmission[] = [
   {
     id: "k-1",
     userId: "u-buyer",
@@ -675,7 +743,9 @@ export const kycSubmissions: KycSubmission[] = [
   },
 ]
 
-export const auditLogs: AuditLog[] = [
+export const kycSubmissions: KycSubmission[] = sharedCollection("kycSubmissions", seedKycSubmissions)
+
+const seedAuditLogs: AuditLog[] = [
   {
     id: "l-1",
     actorId: "u-admin",
@@ -693,6 +763,8 @@ export const auditLogs: AuditLog[] = [
     createdAt: daysAgo(11),
   },
 ]
+
+export const auditLogs: AuditLog[] = sharedCollection("auditLogs", seedAuditLogs)
 
 /* -------------------------------------------------------------------------- */
 /*                                  mutations                                 */
@@ -763,16 +835,20 @@ export function createUser(input: {
     isVerified: false,
     kycStatus: "none",
     createdAt: now(),
-    password: input.password,
+    passwordHash: hashPassword(input.password),
   }
   users.push(record)
   return record
 }
 
 export function createSession(userId: string): string {
-  const token = `tok-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`
-  sessions.set(token, userId)
+  const token = randomBytes(32).toString("hex")
+  sessions.set(token, { userId, expiresAt: Date.now() + SESSION_TTL_MS })
   return token
+}
+
+export function destroySession(token?: string | null) {
+  if (token) sessions.delete(token)
 }
 
 /* -------------------------------------------------------------------------- */
@@ -795,7 +871,7 @@ export interface Offer {
   createdAt: string
 }
 
-export const offers: Offer[] = []
+export const offers: Offer[] = sharedCollection("offers", [])
 
 export function createOffer(input: {
   propertyId: string
